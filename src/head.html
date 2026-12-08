@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timber moisture monitor · Navitas board experiment</title>
+<meta name="description" content="Live moisture, climate and mould-risk readings from the CLT board experiment at Aarhus University (Navitas).">
+<script src="vendor/d3.min.js"></script>
+<style>
+:root {
+  --font-anthropic-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-anthropic-serif: Georgia, "Times New Roman", serif;
+  --color-bg: #f7f6f2; --color-panel: #ffffff; --color-fg: #1f1e1c; --color-fg-muted: #6b6862;
+  --color-border-line: #e2dfd7; --color-ok: #2f7d4f; --color-warn: #b7791f; --color-bad: #c0392b;
+  --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 16px; --cds-gap-lg: 24px;
+  --cds-pad-xs: 4px; --cds-pad-sm: 8px; --cds-pad-lg: 20px; --cds-radius: 10px;
+  --cds-font-size-caption: 12.5px; --cds-font-size-body: 14.5px; --cds-font-size-heading: 17px; --cds-font-size-title: 30px;
+  --cds-font-weight-medium: 600; --cds-dur-slow: .4s;
+  --cds-surface-popover: #ffffff; --cds-border: #d8d4ca; --cds-shadow-popover: 0 4px 16px rgba(0,0,0,.12);
+  --cds-text-secondary: #6b6862; --cds-chart-grid: #ebe8e1; --cds-chart-axis: #b9b5ab;
+  --cds-chart-status-critical: #c0392b; --cds-chart-reference: #8a857b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #191917; --color-panel: #232321; --color-fg: #ecebe6; --color-fg-muted: #a19e96;
+    --color-border-line: #363532; --color-ok: #5bbf84; --color-warn: #e0a84a; --color-bad: #ef6b5b;
+    --cds-surface-popover: #2b2b29; --cds-border: #45443f; --cds-shadow-popover: 0 4px 16px rgba(0,0,0,.5);
+    --cds-text-secondary: #a19e96; --cds-chart-grid: #2f2e2b; --cds-chart-axis: #57554f;
+    --cds-chart-status-critical: #ef6b5b; --cds-chart-reference: #8f8b82;
+  }
+}
+* { box-sizing: border-box; }
+html { background: var(--color-bg); color: var(--color-fg); font-family: var(--font-anthropic-sans); }
+body { margin: 0; }
+.site-bar { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--color-bg) 92%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid var(--color-border-line); }
+.site-bar-in { max-width: 1280px; margin: 0 auto; padding: 10px 20px; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; justify-content: space-between; font-size: 13px; }
+.site-bar nav { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.site-bar a { color: var(--color-fg-muted); text-decoration: none; }
+.site-bar a:hover { color: var(--color-fg); text-decoration: underline; }
+.site-status { color: var(--color-fg-muted); display: flex; gap: 10px; align-items: center; }
+.site-status button { font: inherit; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); cursor: pointer; }
+main { max-width: 1280px; margin: 0 auto; padding: 28px 20px 48px; }
+footer { max-width: 1280px; margin: 0 auto; padding: 0 20px 40px; font-size: 12.5px; color: var(--color-fg-muted); }
+section[id], div[id$="-chart"] { scroll-margin-top: 64px; }
+.dash-skeleton { position: relative; color: transparent !important; background: linear-gradient(90deg, var(--color-border-line) 0%, var(--color-panel) 50%, var(--color-border-line) 100%); background-size: 200% 100%; animation: sk 1.4s linear infinite; border-radius: 6px; }
+@keyframes sk { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.dash-select { font: inherit; font-size: 14px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); }
+</style>
+<script>
+/* Minimal stand-in for the dashboard runtime: loads each dataset from Supabase (read-only function web_dataset) */
+window.TM_CONFIG = {
+  url: 'https://bxhzbszbtvkhxotdjwsv.supabase.co',
+  key: 'sb_publishable_4TNpUwcO3oTvPneTCOBrUw_1rhVQeiw',
+  refreshMinutes: 5,
+};
+window.dash = (() => {
+  const SOURCES = ['readings', 'kpi_daily', 'sensors', 'thresholds', 'events', 'boards_now', 'weather_hourly', 'hourly_profile', 'schedule_status', 'mould_series', 'mould_now', 'bim_elements', 'bim_positions'];
+  const store = {}; const calcs = {}; const subs = [];
+  SOURCES.forEach((s) => { store[s] = { status: 'loading', data: [] }; });
+  const dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+  const colors = dark ? ['#5b9cf0', '#f0a050', '#3fbfae', '#b18af0', '#e8719a'] : ['#2563c9', '#d9711f', '#14897b', '#7c4dc9', '#c23b6c'];
+  let pending = 0, lastUpdated = null;
+  function calcResult(name) {
+    const c = calcs[name]; const ins = c.inputs.map((i) => api.data(i));
+    if (ins.some((d) => d.status === 'error')) return { status: 'error', data: [] };
+    if (ins.some((d) => d.status !== 'ok')) return { status: 'loading', data: [] };
+    try { return { status: 'ok', data: c.fn(...ins.map((d) => d.data)) }; } catch (e) { console.error(name, e); return { status: 'error', data: [] }; }
+  }
+  let raf = 0;
+  function notify() { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => subs.forEach((f) => { try { f(); } catch (e) { console.error(e); } })); }
+  async function fetchOne(name) {
+    const { url, key } = window.TM_CONFIG;
+    const r = await fetch(`${url}/rest/v1/rpc/web_dataset`, { method: 'POST', headers: { apikey: key, 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ p_name: name }) });
+    if (!r.ok) throw new Error(`${name}: HTTP ${r.status}`);
+    const j = await r.json();
+    return Array.isArray(j) ? j : [];
+  }
+  async function refresh() {
+    document.dispatchEvent(new CustomEvent('tm:loading'));
+    pending = SOURCES.length; let failed = 0;
+    await Promise.all(SOURCES.map(async (s) => {
+      try { store[s] = { status: 'ok', data: await fetchOne(s) }; }
+      catch (e) { console.error(e); failed++; if (store[s].status !== 'ok') store[s] = { status: 'error', data: [] }; }
+      pending--; notify();
+    }));
+    lastUpdated = new Date();
+    document.dispatchEvent(new CustomEvent('tm:loaded', { detail: { at: lastUpdated, failed } }));
+  }
+  const api = {
+    colors,
+    loader() { /* rows arrive as plain JSON here, nothing to unwrap */ },
+    calc(name, def) { calcs[name] = def; },
+    data(name) { if (calcs[name]) return calcResult(name); return store[name] || { status: 'error', data: [] }; },
+    onData(fn) { subs.push(fn); notify(); },
+    refresh,
+    redraw: notify,
+  };
+  return api;
+})();
+</script>
+</head>
+<body>
+<header class="site-bar"><div class="site-bar-in">
+  <nav aria-label="Sections">
+    <a href="#boards">Boards</a><a href="#schedule">Schedule</a><a href="#moisture-chart">Moisture</a><a href="#b4-weather">B4 &amp; weather</a><a href="#day-night">Day/night</a><a href="#compare">Compare</a><a href="#mould">Mould</a><a href="#bim-model">BIM</a><a href="#kpis">KPIs</a><a href="#sensors">Sensors</a>
+  </nav>
+  <div class="site-status"><span id="tm-updated">Loading data…</span><button type="button" id="tm-refresh">Refresh</button></div>
+</div></header>
+<main><div id="dash-root">

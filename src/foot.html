@@ -1,0 +1,18 @@
+</div></main>
+<footer>
+  <p>Master's thesis, Aarhus University — construction-stage moisture in timber. Ten Tector sensors (25 and 45 mm screw depth) on four CLT boards; readings every 15 minutes via LoRaWAN → Supabase. Weather: DMI open data. The page reloads its data every 5 minutes.</p>
+</footer>
+<script>
+(() => {
+  const lab = document.getElementById('tm-updated');
+  const fmt = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Copenhagen' });
+  document.addEventListener('tm:loading', () => { lab.textContent = 'Updating…'; });
+  document.addEventListener('tm:loaded', (e) => { lab.textContent = (e.detail.failed ? `${e.detail.failed} dataset(s) failed · ` : '') + 'Updated ' + fmt.format(e.detail.at) + ' (Danish time)'; });
+  document.getElementById('tm-refresh').addEventListener('click', () => dash.refresh());
+  dash.refresh();
+  setInterval(() => { if (!document.hidden) dash.refresh(); }, window.TM_CONFIG.refreshMinutes * 60e3);
+  let w = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - w) > 40) { w = innerWidth; dash.redraw(); } });
+})();
+</script>
+</body>
+</html>

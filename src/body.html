@@ -1,0 +1,1007 @@
+<style>
+#dash-root .tm { display: grid; gap: var(--cds-gap-lg); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+#dash-root .tm-head h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0 0 var(--cds-gap-xs); text-wrap: balance; }
+#dash-root .tm-head p { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-body); max-width: 70ch; }
+#dash-root .tm-tiles { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
+#dash-root .tm-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+#dash-root .tm-tile { display: grid; gap: var(--cds-gap-xs); align-content: start; }
+#dash-root .tm-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+#dash-root .tm-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; line-height: 1.1; }
+#dash-root .tm-unit { font-size: var(--cds-font-size-body); color: var(--color-fg-muted); margin-left: 2px; }
+#dash-root .tm-sub { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+#dash-root .tm-grid { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+#dash-root .tm-card h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+#dash-root .tm-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: var(--cds-gap-xs) 0 var(--cds-gap-md); }
+#dash-root .tm-chart { position: relative; min-height: 240px; }
+#dash-root .tm-chart.tm-small { min-height: 180px; }
+#dash-root .tm-chart svg { display: block; overflow: visible; }
+#dash-root .tm-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); border-radius: var(--cds-radius); box-shadow: var(--cds-shadow-popover); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; }
+#dash-root .tm-tip .tm-tip-t { color: var(--cds-text-secondary); }
+#dash-root .tm-fail { display: flex; align-items: center; justify-content: center; gap: var(--cds-gap-xs); min-height: inherit; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+#dash-root .tm-fail::before { content: ""; width: .375rem; height: .375rem; border-radius: 50%; background: var(--color-bad); }
+#dash-root .tm-empty { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0; }
+#dash-root .tm-scroll { overflow-x: auto; }
+#dash-root table.tm-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+#dash-root .tm-table th { text-align: left; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+#dash-root .tm-table td { padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+#dash-root .tm-table td.tm-num, #dash-root .tm-table th.tm-num { text-align: right; }
+#dash-root .tm-chip { display: inline-block; padding: 0 var(--cds-pad-xs); border-radius: 999px; border: 1px solid currentColor; line-height: 1.5; }
+#dash-root .tm-ok { color: var(--color-ok); }
+#dash-root .tm-warn { color: var(--color-warn); }
+#dash-root .tm-bad { color: var(--color-bad); }
+#dash-root .tm-muted { color: var(--color-fg-muted); }
+#dash-root .tm-h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: var(--cds-gap-md) 0 var(--cds-gap-xs); }
+#dash-root .tm-bim { min-height: 380px; }
+#dash-root .tm-bim-bar { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm) var(--cds-gap-lg); align-items: center; justify-content: space-between; margin-bottom: var(--cds-gap-sm); }
+#dash-root .tm-seg { display: inline-flex; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); overflow: hidden; }
+#dash-root .tm-seg-btn { font: inherit; font-size: var(--cds-font-size-caption); padding: var(--cds-pad-xs) var(--cds-pad-sm); background: transparent; color: var(--color-fg-muted); border: 0; cursor: pointer; }
+#dash-root .tm-seg-btn + .tm-seg-btn { border-left: 1px solid var(--color-border-line); }
+#dash-root .tm-seg-btn[aria-pressed=true] { background: var(--color-panel); color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+#dash-root .tm-seg-btn:focus-visible { outline: 2px solid var(--color-fg); outline-offset: -2px; }
+#dash-root .tm-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs) var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+#dash-root .tm-legend span { display: inline-flex; align-items: center; gap: 6px; }
+#dash-root .tm-sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--color-border-line); }
+#dash-root .tm-sw-ok { background: var(--color-ok); }
+#dash-root .tm-sw-warn { background: var(--color-warn); }
+#dash-root .tm-sw-bad { background: var(--color-bad); }
+#dash-root .tm-sw-none { background: var(--color-bg); }
+#dash-root .tm-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1.5px dashed var(--color-fg-muted); }
+#dash-root [data-dash-source-state=empty] { color: transparent; }
+#dash-root [data-dash-source-state=refreshing] { opacity: .5; transition: opacity var(--cds-dur-slow); }
+#dash-root .tm-boards { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+#dash-root .tm-board { display: grid; gap: var(--cds-gap-sm); align-content: start; }
+#dash-root .tm-board h2 { font-size: var(--cds-font-size-heading); }
+#dash-root .tm-depths { display: grid; grid-template-columns: 1fr 1fr; gap: var(--cds-gap-sm); }
+#dash-root .tm-depths > div { display: grid; gap: 2px; align-content: start; }
+#dash-root .tm-multi { display: grid; gap: var(--cds-gap-md) var(--cds-gap-lg); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+#dash-root .tm-panel h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+#dash-root .tm-panel .tm-chart { min-height: 170px; }
+#dash-root .tm-ln { display: inline-block; width: 16px; height: 0; border-top: 2px solid currentColor; vertical-align: middle; }
+#dash-root .tm-ln-dash { border-top-style: dashed; }
+#dash-root .tm-cmp-bar { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md) var(--cds-gap-lg); margin-bottom: var(--cds-gap-md); }
+#dash-root .tm-cmp-pick { display: grid; gap: var(--cds-gap-xs); min-width: 12rem; }
+#dash-root .tm-cmp-table { margin-bottom: var(--cds-gap-md); }
+</style>
+
+<div class="tm">
+  <header class="tm-head" id="overview">
+    <h1>Timber moisture monitor</h1>
+    <p class="tm-takeaway">
+      <span class="tm-t-board dash-skeleton" data-source="boards_summary" data-field="top_board">—</span> reads highest at
+      <b class="tm-t-mc dash-skeleton" data-source="boards_summary" data-field="top_mc">—</b>% moisture content
+      (<span class="tm-t-depth" data-source="boards_summary" data-field="top_depth">—</span> mm).
+      <span class="tm-t-below dash-skeleton" data-source="boards_summary" data-field="below_cover">—</span> of
+      <span class="tm-t-n" data-source="boards_summary" data-field="boards">—</span> boards are below the
+      <span class="tm-t-cover" data-source="thresholds" data-where="threshold=covering_mc" data-field="value">—</span>% covering limit.
+      <span class="tm-t-sens dash-skeleton" data-source="sensor_health_summary" data-field="reporting">—</span> of
+      <span class="tm-t-tot dash-skeleton" data-source="sensor_health_summary" data-field="total">—</span> sensors reported in the last hour.
+    </p>
+  </header>
+
+  <section id="boards" aria-label="Boards now">
+    <div class="tm-boards"></div>
+    <p class="tm-note">Latest reading per board from the last 3 hours, every value counted (100% included; "no contact" means the sensor sent no moisture value), with the change against the reading 24 hours earlier, in percentage points. Moisture uses Tector's spruce calibration (set on 23 Nov; earlier readings were recalculated, +0.3–0.4 pp against pine). Air temperature and humidity are measured in the sensor housing just above the board.</p>
+  </section>
+
+  <section class="tm-card" id="schedule">
+    <h2>Construction stage and schedule</h2>
+    <p class="tm-note">Each board's current test stage and the next planned step, from the lab procedure log. The wettest reading of each board (25 or 45 mm) is compared with the covering limit, and its drying over the last 24 hours gives a rough estimate of when it gets there. "On track" means it should be at or below the limit before the next step is due; the estimate assumes drying continues at today's rate.</p>
+    <p class="tm-sub">Stage now: <b class="tm-sch-stage" data-source="schedule_status" data-row="0" data-field="stage_name">—</b> · next step: <span class="tm-sch-next" data-source="schedule_status" data-row="0" data-field="next_step">—</span> · <span class="tm-sch-days" data-source="schedule_status" data-row="0" data-field="days_left">—</span> days left</p>
+    <div class="tm-scroll">
+      <table class="tm-table tm-sch" data-source="schedule_status" data-row-key="element_id">
+        <thead><tr>
+          <th data-field="board">Board</th>
+          <th data-field="orientation">Position</th>
+          <th data-field="protection">Protection</th>
+          <th class="tm-num" data-field="days_since_wetting">Days since wetting</th>
+          <th class="tm-num" data-field="mc_now">Wettest reading now (%)</th>
+          <th class="tm-num" data-field="drying_pp_per_day">Drying, last 24 h (pp/day)</th>
+          <th class="tm-num" data-field="est_days_to_limit">Days to reach limit</th>
+          <th data-field="verdict">Before next step?</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tm-card" id="moisture-chart">
+    <h2>Wood moisture content per board, last 7 days</h2>
+    <p class="tm-note">
+      <span class="tm-legend"><span><i class="tm-ln" style="color: var(--tm-c25)"></i>25 mm screws</span><span><i class="tm-ln" style="color: var(--tm-c45)"></i>45 mm screws</span></span>
+      All boards share one scale. The critical and covering limits are drawn once readings come within 3 points of them. Every reading is drawn, 100% included; only readings where Tector sends no moisture value are missing.
+    </p>
+    <div class="tm-multi tm-mc dash-skeleton" data-source="readings thresholds"></div>
+  </section>
+
+  <section class="tm-grid" aria-label="Climate at the sensor">
+    <div class="tm-card" id="temperature-chart">
+      <h2>Air temperature per board, last 7 days</h2>
+      <p class="tm-note">From each board's 25 mm sensor, in °C.</p>
+      <div class="tm-legend tm-board-legend"></div>
+      <div class="tm-chart tm-small tm-temp dash-skeleton" data-source="readings"></div>
+    </div>
+    <div class="tm-card" id="humidity-chart">
+      <h2>Relative humidity per board, last 7 days</h2>
+      <p class="tm-note">From each board's 25 mm sensor, in %.</p>
+      <div class="tm-legend tm-board-legend"></div>
+      <div class="tm-chart tm-small tm-rh dash-skeleton" data-source="readings"></div>
+    </div>
+  </section>
+
+
+  <section class="tm-card" id="b4-weather">
+    <h2>B4 outdoors and the DMI weather, last 7 days</h2>
+    <p class="tm-note">Rain, temperature and humidity from DMI station 06072 Ødum, about 17 km north of Navitas (the Aarhus station stopped reporting in October 2025), next to B4's own readings on the terrace. Rain can differ between the station and the terrace, so use it to confirm wet periods, not exact amounts. DMI observations are not quality-controlled.</p>
+    <div class="tm-multi">
+      <div class="tm-panel" id="b4w-rain"><h3>Rain at DMI Ødum (mm per hour)</h3><div class="tm-chart tm-w-rain dash-skeleton" data-source="weather_hourly"></div></div>
+      <div class="tm-panel" id="b4w-mc"><h3>B4 moisture (%)</h3><div class="tm-chart tm-w-mc dash-skeleton" data-source="readings thresholds"></div></div>
+      <div class="tm-panel" id="b4w-temp"><h3>Temperature: B4 sensor and DMI air (°C)</h3><div class="tm-chart tm-w-temp dash-skeleton" data-source="readings weather_hourly"></div></div>
+      <div class="tm-panel" id="b4w-rh"><h3>Humidity: B4 sensor and DMI air (%)</h3><div class="tm-chart tm-w-rh dash-skeleton" data-source="readings weather_hourly"></div></div>
+    </div>
+  </section>
+
+  <section class="tm-card" id="day-night">
+    <h2>Day and night pattern, last 7 days</h2>
+    <p class="tm-note">Average of each hour of the day (Danish time) over the last 7 days. A flat line means the board does not react to the day/night cycle; a curve shows moisture or temperature following the daily rhythm. Lab boards follow the lab heating; B4 follows the outdoor weather.</p>
+    <div class="tm-legend"><span><i class="tm-ln" style="color: var(--tm-c25)"></i>25 mm screws</span><span><i class="tm-ln" style="color: var(--tm-c45)"></i>45 mm screws</span></div>
+    <div class="tm-multi tm-dn dash-skeleton" data-source="hourly_profile"></div>
+    <div class="tm-grid" style="margin-top: var(--cds-gap-md)">
+      <div class="tm-panel" id="dn-temp"><h3>Air temperature at the sensor by hour (°C)</h3><div class="tm-legend tm-board-legend"></div><div class="tm-chart tm-small tm-dn-temp dash-skeleton" data-source="hourly_profile"></div></div>
+      <div class="tm-panel" id="dn-rh"><h3>Air humidity at the sensor by hour (%)</h3><div class="tm-legend tm-board-legend"></div><div class="tm-chart tm-small tm-dn-rh dash-skeleton" data-source="hourly_profile"></div></div>
+    </div>
+  </section>
+
+  <section class="tm-card" id="compare">
+    <h2>Compare two boards</h2>
+    <p class="tm-note">Pick any two boards. Every chart below draws both boards on the same scale: board A in the first colour, board B in the second. Last 7 days; every reading is included.</p>
+    <div class="tm-cmp-bar">
+      <label class="tm-cmp-pick"><span class="tm-label"><i class="tm-ln" style="color: var(--tm-c25)"></i> Board A</span>
+        <select class="dash-select tm-cmp-a" aria-label="Board A"></select></label>
+      <label class="tm-cmp-pick"><span class="tm-label"><i class="tm-ln" style="color: var(--tm-c45)"></i> Board B</span>
+        <select class="dash-select tm-cmp-b" aria-label="Board B"></select></label>
+    </div>
+    <div class="tm-scroll">
+      <table class="tm-table tm-cmp-table" data-source="board_stats" data-row-key="element_id">
+        <thead><tr>
+          <th data-field="board">Board</th>
+          <th class="tm-num" data-field="mc25_now">25 mm now (%)</th>
+          <th class="tm-num" data-field="mc45_now">45 mm now (%)</th>
+          <th class="tm-num" data-field="mc25_mean">25 mm mean, 7 d (%)</th>
+          <th class="tm-num" data-field="mc45_mean">45 mm mean, 7 d (%)</th>
+          <th class="tm-num" data-field="mc_max">Highest, 7 d (%)</th>
+          <th class="tm-num" data-field="hours_over_16">Hours over 16%, 7 d</th>
+          <th class="tm-num" data-field="temp_mean">Air temp mean (°C)</th>
+          <th class="tm-num" data-field="rh_mean">Air RH mean (%)</th>
+          <th class="tm-num" data-field="mould_m">Mould index now</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="tm-multi tm-cmp-charts dash-skeleton" data-source="readings mould_series thresholds"></div>
+  </section>
+
+  <section class="tm-card" id="mould">
+    <h2>Mould risk per board (VTT model)</h2>
+    <p class="tm-note">Mould index on the VTT scale (Hukka &amp; Viitanen 1999): 0 no growth, 1 first growth under a microscope, 3 visible mould. It builds up while the board surface is warm and humid enough and falls slowly when it dries. "Wood" uses the humidity in balance with the 25 mm moisture reading; "air" uses the humidity measured in the sensor housing. Days until mould is how long until the index reaches 1 if the current conditions continue; "—" means conditions are too dry or too cold for growth now. Tector shows only a "low/high risk" label for the same sensors.</p>
+    <div class="tm-scroll">
+      <table class="tm-table tm-mould-table" data-source="mould_now" data-row-key="element_id">
+        <thead><tr>
+          <th data-field="board">Board</th>
+          <th class="tm-num" data-field="m_wood">Mould index, wood</th>
+          <th class="tm-num" data-field="days_wood">Days until mould, wood</th>
+          <th class="tm-num" data-field="m_air">Mould index, air</th>
+          <th class="tm-num" data-field="days_air">Days until mould, air</th>
+          <th class="tm-num" data-field="rh_wood">Surface RH from wood (%)</th>
+          <th class="tm-num" data-field="temperature">Temperature (°C)</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="tm-legend tm-board-legend" style="margin-top: var(--cds-gap-md)"></div>
+    <div class="tm-chart tm-mould-chart dash-skeleton" data-source="mould_series"></div>
+  </section>
+
+  <section class="tm-card" id="bim-model">
+    <h2>BIM model and sensor positions</h2>
+    <p class="tm-note tm-bim-note">Four calibration boards B1–B4 (Calibration_Boards.ifc): B1 reference, B2 wetted, B3 half covered, B4 on the Navitas roof. Each board takes the colour of its highest valid moisture reading in the last 2 hours; grey boards have no installed sensor.
+      <b class="tm-bim-inst dash-skeleton" data-source="bim_summary" data-field="installed">—</b> of
+      <b class="tm-bim-tot dash-skeleton" data-source="bim_summary" data-field="total">—</b> board sensor positions have a sensor installed.</p>
+    <div class="tm-bim-bar">
+      <div class="tm-seg" role="group" aria-label="Model shown">
+        <button type="button" class="tm-seg-btn" data-model="CB" aria-pressed="true">Four boards</button>
+        <button type="button" class="tm-seg-btn" data-model="LM" aria-pressed="false">Structural model (not built)</button>
+      </div>
+      <div class="tm-seg tm-levels" role="group" aria-label="Levels shown" hidden>
+        <button type="button" class="tm-seg-btn" data-level="all" aria-pressed="true">Whole model</button>
+        <button type="button" class="tm-seg-btn" data-level="1" aria-pressed="false">Level 1</button>
+        <button type="button" class="tm-seg-btn" data-level="2" aria-pressed="false">Level 2</button>
+      </div>
+      <div class="tm-legend" aria-label="Legend">
+        <span><i class="tm-sw tm-sw-ok"></i>Below covering limit</span>
+        <span><i class="tm-sw tm-sw-warn"></i>Between covering and critical</span>
+        <span><i class="tm-sw tm-sw-bad"></i>Above critical limit</span>
+        <span><i class="tm-sw tm-sw-none"></i>No sensor or no recent reading</span>
+        <span><i class="tm-dot"></i>Sensor position, not installed</span>
+      </div>
+    </div>
+    <div class="tm-chart tm-bim dash-skeleton" data-source="bim_elements bim_positions thresholds"></div>
+    <h3 class="tm-h3">Sensor positions from the model</h3>
+    <div class="tm-scroll">
+      <table class="tm-table tm-pos" data-source="bim_positions" data-row-key="position_id">
+        <thead><tr>
+          <th data-field="position_id">Position</th>
+          <th data-field="host_element_name">Element</th>
+          <th data-field="detail_type">Detail</th>
+          <th data-field="location_text">Location in the model</th>
+          <th data-field="sensor_id">Installed sensor</th>
+          <th class="tm-num" data-field="mc">MC now (%)</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tm-card" id="kpis">
+    <h2>Daily KPIs per element</h2>
+    <p class="tm-note">Project KPIs per day. They are recalculated within a minute of every new reading, also per 15 minutes and per hour in the database. KPI1 is the daily mean moisture content. KPI2 passes when no time is spent above the critical limit. KPI5 is the share of readings below the critical limit. KPI6 checks the last reading of the day against the covering limit.</p>
+    <div class="tm-scroll">
+      <table class="tm-table tm-kpi" data-source="kpi_daily" data-row-key="element_id,day">
+        <thead><tr>
+          <th data-field="day">Day</th>
+          <th data-field="element_id">Element</th>
+          <th class="tm-num" data-field="kpi1_mc_mean">KPI1 mean MC (%)</th>
+          <th class="tm-num" data-field="kpi2_hours_over">KPI2 time over critical (h)</th>
+          <th data-field="kpi2_result">KPI2 result</th>
+          <th class="tm-num" data-field="kpi5_compliance_pct">KPI5 compliance (%)</th>
+          <th class="tm-num" data-field="kpi6_last_mc">KPI6 last MC (%)</th>
+          <th data-field="kpi6_result">KPI6 ready to cover</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="tm-empty tm-kpi-empty" hidden>No KPI results yet. They appear after the first hourly calculation.</p>
+  </section>
+
+  <section class="tm-card" id="events">
+    <h2>Wetting events and drying time</h2>
+    <p class="tm-note">KPI3 drying time is the hours after an event until moisture is back within 1 percentage point of its level in the 24 hours before. KPI4 rain exposure follows from the water applied.</p>
+    <div class="tm-scroll">
+      <table class="tm-table tm-events" data-source="events" data-row-key="event,element">
+        <thead><tr>
+          <th data-field="event">Event</th>
+          <th data-field="start_t">Start (UTC)</th>
+          <th data-field="end_t">End (UTC)</th>
+          <th class="tm-num" data-field="water_l_m2">Water (L/m²)</th>
+          <th data-field="element">Element</th>
+          <th class="tm-num" data-field="drying_h">KPI3 drying time (h)</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="tm-empty tm-events-empty" hidden>No wetting events recorded yet. Add one to the exposure_event table in Supabase and its drying time is calculated here.</p>
+  </section>
+
+  <section class="tm-card" id="sensors">
+    <h2>Sensor health</h2>
+    <p class="tm-note">All registered sensors. Spare sensors are not on an element yet. The target interval is 15 minutes.</p>
+    <div class="tm-scroll">
+      <table class="tm-table tm-sensors" data-source="sensors" data-row-key="sensor">
+        <thead><tr>
+          <th data-field="sensor">Sensor</th>
+          <th data-field="element">Element</th>
+          <th data-field="status">Status</th>
+          <th class="tm-num" data-field="minutes_ago">Minutes since last reading</th>
+          <th class="tm-num" data-field="interval_min">Interval (min)</th>
+          <th class="tm-num" data-field="readings_24h">Readings, 24 h</th>
+          <th data-field="gateway">Gateway</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <p class="tm-note" id="thresholds">
+    Limits: critical <span class="tm-th-crit" data-source="thresholds" data-where="threshold=critical_mc" data-field="value">—</span>%
+    (<span class="tm-th-src" data-source="thresholds" data-where="threshold=critical_mc" data-field="source">—</span>),
+    covering <span class="tm-th-comp" data-source="thresholds" data-where="threshold=covering_mc" data-field="value">—</span>%
+    (<span class="tm-th-src2" data-source="thresholds" data-where="threshold=covering_mc" data-field="source">—</span>).
+  </p>
+</div>
+
+<script>
+/* Supabase execute_sql answers wrap the JSON rows in text; this unwraps them. */
+window.tmUnwrap = ({ answer }) => {
+  let a = answer;
+  if (typeof a === 'string') { try { a = JSON.parse(a); } catch (e) { /* plain text */ } }
+  if (a && typeof a === 'object' && !Array.isArray(a)) {
+    if (a.error) throw new Error(typeof a.error === 'string' ? a.error : (a.error.message || JSON.stringify(a.error)));
+    if (Array.isArray(a.rows)) return a.rows;
+    a = a.result ?? a.content ?? JSON.stringify(a);
+  }
+  if (Array.isArray(a)) return a;
+  const text = String(a);
+  const m = text.match(/<untrusted-data-([A-Za-z0-9-]+)>\s*(\[[\s\S]*\])\s*<\/untrusted-data-\1>/);
+  if (!m) throw new Error(text.slice(0, 300));
+  const rows = JSON.parse(m[2]);
+  if (!Array.isArray(rows)) throw new Error('Supabase answer had no rows');
+  return rows;
+};
+dash.loader('readings', { description: 'Unwraps the rows from Supabase’s SQL answer', fn: (x) => window.tmUnwrap(x) });
+dash.loader('kpi_daily', { description: 'Unwraps the rows from Supabase’s SQL answer', fn: (x) => window.tmUnwrap(x) });
+dash.loader('sensors', { description: 'Unwraps the rows from Supabase’s SQL answer', fn: (x) => window.tmUnwrap(x) });
+dash.loader('thresholds', { description: 'Unwraps the rows from Supabase’s SQL answer', fn: (x) => window.tmUnwrap(x) });
+dash.loader('events', { description: 'Unwraps the rows from Supabase’s SQL answer', fn: (x) => window.tmUnwrap(x) });
+
+dash.loader('boards_now', { description: 'Unwraps the rows from Supabase’s SQL answer', fn: (x) => window.tmUnwrap(x) });
+dash.loader('schedule_status', { description: 'Unwraps the rows from Supabase’s SQL answer', fn: (x) => window.tmUnwrap(x) });
+dash.loader('mould_series', { description: 'Unwraps the rows from Supabase’s SQL answer', fn: (x) => window.tmUnwrap(x) });
+dash.loader('mould_now', { description: 'Unwraps the rows from Supabase’s SQL answer', fn: (x) => window.tmUnwrap(x) });
+dash.loader('bim_elements', { description: 'Unwraps the rows from Supabase’s SQL answer', fn: (x) => window.tmUnwrap(x) });
+dash.loader('bim_positions', { description: 'Unwraps the rows from Supabase’s SQL answer', fn: (x) => window.tmUnwrap(x) });
+
+dash.calc('bim_summary', {
+  inputs: ['bim_positions'],
+  title: 'Sensor positions installed',
+  description: 'How many of the sensor positions on the four boards (BIM revision REV-CB) have a physical sensor installed.',
+  fn: (bim_positions) => { const b = bim_positions.filter((p) => String(p.bim_revision_id || '').startsWith('REV-CB')); return [{ installed: b.filter((p) => p.sensor_id).length, total: b.length }]; },
+});
+
+dash.calc('boards_summary', {
+  inputs: ['boards_now', 'thresholds'],
+  title: 'Highest board and boards ready to cover',
+  description: 'The board and screw depth with the highest latest moisture reading, and how many boards have both depths below the covering limit.',
+  fn: (boards_now, thresholds) => {
+    const cover = (thresholds.find((t) => t.threshold === 'covering_mc') || {}).value;
+    let top = null;
+    boards_now.forEach((b) => [25, 45].forEach((d) => { const v = b['mc' + d]; if (v !== null && v !== undefined && (!top || v > top.top_mc)) top = { top_board: b.board, top_depth: d, top_mc: v }; }));
+    const below = boards_now.filter((b) => cover !== undefined && [b.mc25, b.mc45].some((v) => v !== null && v !== undefined) && [b.mc25, b.mc45].every((v) => v === null || v === undefined || v < cover)).length;
+    return [{ ...(top || { top_board: null, top_depth: null, top_mc: null }), below_cover: below, boards: boards_now.length }];
+  },
+});
+
+dash.calc('board_stats', {
+  inputs: ['readings', 'boards_now', 'mould_now'],
+  title: 'Board statistics for the comparison',
+  description: 'Per board over the last 7 days: latest 25 and 45 mm moisture, mean moisture per depth, highest reading, hours above 16% (each reading counts for the time until the next one, at most 1 hour), mean air temperature and humidity at the 25 mm sensor, and the mould index now.',
+  fn: (readings, boards_now, mould_now) => {
+    const B = [['E-B1', 'B1 reference'], ['E-B2', 'B2'], ['E-B3-OPEN', 'B3 open'], ['E-B3-COVERED', 'B3 covered'], ['E-B4', 'B4']];
+    const r1 = (v) => (v === null || v === undefined || Number.isNaN(v)) ? null : Math.round(v * 10) / 10;
+    const mean = (a) => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
+    return B.map(([id, board]) => {
+      const rs = readings.filter((r) => r.element_id === id);
+      const mc = (d) => rs.filter((r) => r.depth === d && r.mc !== null).map((r) => r.mc);
+      let hours = 0;
+      [25, 45].forEach((d) => {
+        const s = rs.filter((r) => r.depth === d && r.mc !== null).map((r) => ({ t: new Date(r.t).getTime(), v: r.mc })).sort((a, b) => a.t - b.t);
+        s.forEach((p, i) => { if (p.v > 16 && i + 1 < s.length) hours += Math.min((s[i + 1].t - p.t) / 3600e3, 1); });
+      });
+      const now = boards_now.find((b) => b.element_id === id) || {};
+      const mo = mould_now.find((m) => m.element_id === id) || {};
+      const all = mc(25).concat(mc(45));
+      return { element_id: id, board, mc25_now: now.mc25 ?? null, mc45_now: now.mc45 ?? null, mc25_mean: r1(mean(mc(25))), mc45_mean: r1(mean(mc(45))),
+        mc_max: all.length ? r1(Math.max(...all)) : null, hours_over_16: r1(hours),
+        temp_mean: r1(mean(rs.filter((r) => r.depth === 25 && r.temp !== null).map((r) => r.temp))),
+        rh_mean: r1(mean(rs.filter((r) => r.depth === 25 && r.rh !== null).map((r) => r.rh))), mould_m: mo.m_wood ?? null };
+    });
+  },
+});
+
+dash.calc('sensor_health_summary', {
+  inputs: ['sensors'],
+  title: 'Sensors reporting',
+  description: 'How many registered sensors sent a reading in the last 60 minutes, out of all registered sensors.',
+  fn: (sensors) => [{ reporting: sensors.filter((s) => s.minutes_ago !== null && s.minutes_ago <= 60).length, total: sensors.length }],
+});
+</script>
+
+<script>
+(() => {
+  const root = document.querySelector('#dash-root .tm');
+  const q = (s) => root.querySelector(s);
+  const fmtTime = d3.timeFormat('%b %-d, %H:%M');
+  const fmtDay = d3.timeFormat('%b %-d');
+  const BOARDS = [
+    ['E-B1', 'B1 reference'], ['E-B2', 'B2'], ['E-B3-OPEN', 'B3 open'], ['E-B3-COVERED', 'B3 covered'], ['E-B4', 'B4'],
+  ];
+  root.style.setProperty('--tm-c25', dash.colors[0]);
+  root.style.setProperty('--tm-c45', dash.colors[1]);
+
+  const setText = (el, v) => { if (el) el.textContent = (v === null || v === undefined || Number.isNaN(v)) ? '—' : String(v); };
+  const unskel = (els) => els.forEach((el) => el && el.classList.remove('dash-skeleton'));
+  const failLine = (el) => { el.replaceChildren(); const d = document.createElement('div'); d.className = 'tm-fail'; d.textContent = 'Failed to load'; el.appendChild(d); };
+  const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const signed = (v) => (v === null || v === undefined) ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toFixed(1);
+
+  // Board cards, built once; values filled from boards_now
+  const grid = q('.tm-boards');
+  BOARDS.forEach(([id, label]) => {
+    const card = mk('div', 'tm-card tm-board'); card.id = 'board-' + id.slice(2).toLowerCase();
+    const where = 'element_id=' + id;
+    const mark = (el, field) => { el.dataset.source = 'boards_now'; el.dataset.where = where; el.dataset.field = field; return el; };
+    card.append(mk('h2', '', label));
+    card.append(mark(mk('span', 'tm-sub tm-b-desc', '—'), 'description'));
+    const dep = mk('div', 'tm-depths');
+    [25, 45].forEach((d) => {
+      const c = mk('div');
+      c.append(mk('span', 'tm-label', `${d} mm screws`));
+      const big = mk('span', 'tm-big');
+      big.append(mark(mk('span', `tm-b-mc${d} dash-skeleton`, '—'), `mc${d}`), mk('span', 'tm-unit', '%'));
+      c.append(big);
+      const ch = mk('span', 'tm-sub');
+      ch.append(mark(mk('span', `tm-b-d${d}`, '—'), `d${d}_24h`), document.createTextNode(' pp in 24 h'));
+      c.append(ch);
+      dep.append(c);
+    });
+    card.append(dep);
+    const cl = mk('span', 'tm-sub');
+    cl.append(mark(mk('span', 'tm-b-temp', '—'), 'temp'), document.createTextNode(' °C · '), mark(mk('span', 'tm-b-rh', '—'), 'rh'), document.createTextNode('% RH · '), mk('span', 'tm-b-when', '—'));
+    card.append(cl);
+    card.dataset.el = id;
+    grid.append(card);
+  });
+  root.querySelectorAll('.tm-board-legend').forEach((lg) => BOARDS.forEach(([, label], i) => {
+    const s = mk('span'); const sw = mk('i', 'tm-ln'); sw.style.color = dash.colors[i % dash.colors.length]; s.append(sw, document.createTextNode(label)); lg.append(s);
+  }));
+
+  // Multi-series line chart. series: [{name, color, pts:[{t,v}]}]
+  function lines(el, series, o) {
+    el.replaceChildren();
+    const all = series.flatMap((s) => s.pts);
+    if (!all.length) { el.append(mk('p', 'tm-empty', 'No valid readings in the last 7 days.')); return; }
+    const W = Math.max(240, el.clientWidth), H = o.height;
+    const y = d3.scaleLinear(o.yDomain, [H - 22, 8]).nice();
+    const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', o.label);
+    const ticks = y.ticks(4), tf = y.tickFormat(4);
+    const probe = svg.append('text').attr('font-size', 11).text(d3.max(ticks, (t) => tf(t)));
+    const left = Math.ceil(probe.node().getComputedTextLength()) + 8; probe.remove();
+    const refs = (o.refs || []).filter((r) => r.value >= y.domain()[0] && r.value <= y.domain()[1]);
+    const right = refs.length ? 70 : 8;
+    const x = d3.scaleTime(o.xDomain, [left, W - right]);
+    svg.append('g').selectAll('line').data(ticks).join('line').attr('x1', left).attr('x2', W - right).attr('y1', (d) => y(d)).attr('y2', (d) => y(d)).attr('stroke', 'var(--cds-chart-grid)');
+    svg.append('g').selectAll('text').data(ticks).join('text').attr('x', left - 6).attr('y', (d) => y(d)).attr('dy', '0.32em').attr('text-anchor', 'end').attr('font-size', 11).attr('fill', 'var(--cds-text-secondary)').text((d) => tf(d));
+    const days = d3.timeDay.range(d3.timeDay.ceil(o.xDomain[0]), o.xDomain[1]);
+    const step = Math.max(1, Math.ceil(days.length / Math.max(1, Math.floor((W - left - right) / 60))));
+    const xt = days.filter((d, i) => i % step === 0);
+    svg.append('g').selectAll('text').data(xt).join('text').attr('x', (d) => x(d)).attr('y', H - 5).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--cds-text-secondary)').text((d) => fmtDay(d));
+    svg.append('line').attr('x1', left).attr('x2', W - right).attr('y1', H - 22).attr('y2', H - 22).attr('stroke', 'var(--cds-chart-axis)');
+    refs.forEach((r, i) => {
+      svg.append('line').attr('x1', left).attr('x2', W - right).attr('y1', y(r.value)).attr('y2', y(r.value)).attr('stroke', r.color).attr('stroke-dasharray', '4 4').attr('stroke-width', 1.5);
+      svg.append('text').attr('x', W - right + 5).attr('y', y(r.value)).attr('dy', i === 0 ? '-0.1em' : '0.9em').attr('font-size', 11).attr('fill', 'var(--cds-text-secondary)').text(`${r.name} ${r.value}${r.suffix ?? '%'}`);
+    });
+    // break the line at gaps over 2 h so missing data isn't bridged
+    const line = d3.line().defined((p) => p.v !== null).x((p) => x(p.t)).y((p) => y(p.v));
+    const withGaps = (pts) => pts.flatMap((p, i) => (i && p.t - pts[i - 1].t > 2 * 3600e3) ? [{ t: p.t, v: null }, p] : [p]);
+    series.forEach((s) => {
+      if (!s.pts.length) return;
+      svg.append('path').datum(withGaps(s.pts)).attr('fill', 'none').style('stroke', s.color).attr('stroke-width', 1.75).attr('stroke-linejoin', 'round').attr('d', line);
+      const l = s.pts[s.pts.length - 1];
+      svg.append('circle').attr('cx', x(l.t)).attr('cy', y(l.v)).attr('r', 3).style('fill', s.color);
+    });
+    const dots = series.map((s) => svg.append('circle').attr('r', 3.5).style('fill', s.color).attr('visibility', 'hidden'));
+    const guide = svg.append('line').attr('y1', 8).attr('y2', H - 22).attr('stroke', 'var(--cds-chart-axis)').attr('visibility', 'hidden');
+    const tip = mk('div', 'tm-tip'); tip.hidden = true; el.append(tip);
+    const bis = d3.bisector((p) => p.t).center;
+    svg.append('rect').attr('x', left).attr('y', 0).attr('width', W - right - left).attr('height', H).attr('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [mx] = d3.pointer(ev); const t = x.invert(mx);
+        tip.replaceChildren(mk('div', 'tm-tip-t', fmtTime(t)));
+        let py = H;
+        series.forEach((s, i) => {
+          if (!s.pts.length) { dots[i].attr('visibility', 'hidden'); return; }
+          const p = s.pts[bis(s.pts, t)];
+          if (Math.abs(p.t - t) > 45 * 60e3) { dots[i].attr('visibility', 'hidden'); return; }
+          dots[i].attr('cx', x(p.t)).attr('cy', y(p.v)).attr('visibility', 'visible');
+          py = Math.min(py, y(p.v));
+          tip.append(mk('div', '', `${s.name}: ${p.v}${o.unit}`));
+        });
+        guide.attr('x1', mx).attr('x2', mx).attr('visibility', 'visible');
+        tip.hidden = false;
+        const sc = el.clientWidth / W, tw = tip.offsetWidth;
+        tip.style.left = `${Math.min(Math.max(0, mx * sc - tw / 2), el.clientWidth - tw)}px`;
+        tip.style.top = `${Math.max(0, py * sc - tip.offsetHeight - 12)}px`;
+      })
+      .on('pointerleave', () => { dots.forEach((d) => d.attr('visibility', 'hidden')); guide.attr('visibility', 'hidden'); tip.hidden = true; });
+  }
+
+  window.tmLines = lines;
+  function td(text, cls) { const c = document.createElement('td'); if (cls) c.className = cls; c.textContent = text === null || text === undefined ? '—' : String(text); return c; }
+  function chip(text, cls) { const c = document.createElement('td'); const s = document.createElement('span'); s.className = `tm-chip ${cls}`; s.textContent = text; c.appendChild(s); return c; }
+  const keyOf = (...parts) => parts.map((p) => encodeURIComponent(p ?? '')).join(',');
+
+  dash.onData(() => {
+    const R = dash.data('readings'), K = dash.data('kpi_daily'), S = dash.data('sensors'), T = dash.data('thresholds'), E = dash.data('events'), H = dash.data('sensor_health_summary');
+    const B = dash.data('boards_now'), BS = dash.data('boards_summary');
+    const bad = (st) => ['error', 'connect', 'declined'].includes(st);
+
+    // Thresholds
+    const thr = T.status === 'ok' ? T.data : [];
+    const crit = thr.find((r) => r.threshold === 'critical_mc');
+    const comp = thr.find((r) => r.threshold === 'covering_mc');
+    setText(q('.tm-th-crit'), crit ? crit.value : null);
+    setText(q('.tm-th-comp'), comp ? comp.value : null);
+    setText(q('.tm-th-src'), crit ? crit.source : null);
+    setText(q('.tm-th-src2'), comp ? comp.source : null);
+    setText(q('.tm-t-cover'), comp ? comp.value : null);
+
+    // Takeaway
+    const s0 = BS.status === 'ok' && BS.data.length ? BS.data[0] : null;
+    setText(q('.tm-t-board'), s0 ? s0.top_board : null);
+    setText(q('.tm-t-mc'), s0 ? s0.top_mc : null);
+    setText(q('.tm-t-depth'), s0 ? s0.top_depth : null);
+    setText(q('.tm-t-below'), s0 ? s0.below_cover : null);
+    setText(q('.tm-t-n'), s0 ? s0.boards : null);
+    if (BS.status !== 'loading') unskel([q('.tm-t-board'), q('.tm-t-mc'), q('.tm-t-below')]);
+    if (H.status === 'ok' && H.data.length) { setText(q('.tm-t-sens'), H.data[0].reporting); setText(q('.tm-t-tot'), H.data[0].total); }
+    else { setText(q('.tm-t-sens'), null); setText(q('.tm-t-tot'), null); }
+    if (H.status !== 'loading') unskel([q('.tm-t-sens'), q('.tm-t-tot')]);
+
+    // Board cards
+    const bRows = B.status === 'ok' ? B.data : [];
+    root.querySelectorAll('.tm-board').forEach((card) => {
+      const r = bRows.find((x) => x.element_id === card.dataset.el);
+      const f = (sel, v) => setText(card.querySelector(sel), v);
+      f('.tm-b-desc', r ? r.description : null);
+      [25, 45].forEach((d) => {
+        const v = r ? r[`mc${d}`] : null;
+        const el = card.querySelector(`.tm-b-mc${d}`);
+        setText(el, v);
+        el.classList.toggle('tm-bad', !!(crit && v !== null && v > crit.value));
+        el.classList.toggle('tm-warn', !!(crit && comp && v !== null && v >= comp.value && v <= crit.value));
+        card.querySelector(`.tm-b-d${d}`).textContent = r ? signed(r[`d${d}_24h`]) : '—';
+        if (r && r[`nocontact${d}`]) { el.textContent = 'no contact'; el.classList.add('tm-bad'); }
+      });
+      f('.tm-b-temp', r ? r.temp : null); f('.tm-b-rh', r ? r.rh : null);
+      card.querySelector('.tm-b-when').textContent = r && r.last_t ? fmtTime(new Date(r.last_t)) : (B.status === 'ok' ? 'no reading in 3 h' : '—');
+      if (B.status !== 'loading') unskel([card.querySelector('.tm-b-mc25'), card.querySelector('.tm-b-mc45')]);
+    });
+
+    // Charts
+    const mcBox = q('.tm-mc'), tBox = q('.tm-temp'), hBox = q('.tm-rh');
+    if (R.status !== 'ok') {
+      [mcBox, tBox, hBox].forEach((el) => { if (bad(R.status)) { el.classList.remove('dash-skeleton'); failLine(el); } else { el.replaceChildren(); el.classList.add('dash-skeleton'); } });
+    } else {
+      [mcBox, tBox, hBox].forEach((el) => el.classList.remove('dash-skeleton'));
+      const rows = R.data.map((r) => ({ ...r, tt: new Date(r.t) })).sort((a, b) => a.tt - b.tt);
+      const xDomain = d3.extent(rows, (r) => r.tt);
+      const pick = (el, d, key) => rows.filter((r) => r.element_id === el && r.depth === d && r[key] !== null && r[key] !== undefined).map((r) => ({ t: r.tt, v: r[key] }));
+      // moisture: one panel per board, shared scale
+      const mcs = rows.map((r) => r.mc).filter((v) => v !== null && v !== undefined);
+      let lo = mcs.length ? d3.min(mcs) : 0, hi = mcs.length ? d3.max(mcs) : 10;
+      const refs = [];
+      if (crit && comp && hi >= comp.value - 3) { hi = Math.max(hi, crit.value + 0.5); refs.push({ name: 'Critical', value: crit.value, color: 'var(--cds-chart-status-critical)' }, { name: 'Covering', value: comp.value, color: 'var(--cds-chart-reference)' }); }
+      const yDomain = [Math.max(0, lo - 0.5), hi + 0.5];
+      mcBox.replaceChildren();
+      const panels = BOARDS.map(([id, label]) => {
+        const p = mk('div', 'tm-panel'); p.id = 'mc-' + id.slice(2).toLowerCase();
+        p.append(mk('h3', '', label));
+        const c = mk('div', 'tm-chart'); p.append(c); mcBox.append(p);
+        return c;
+      });
+      BOARDS.forEach(([id, label], bi) => {
+        const c = panels[bi];
+        lines(c, [{ name: '25 mm', color: dash.colors[0], pts: pick(id, 25, 'mc') }, { name: '45 mm', color: dash.colors[1], pts: pick(id, 45, 'mc') }],
+          { height: 170, yDomain, xDomain, refs, unit: '%', label: `Moisture content of ${label} at 25 and 45 mm over the last 7 days` });
+      });
+      const clim = (key) => BOARDS.map(([id, label], i) => ({ name: label, color: dash.colors[i % dash.colors.length], pts: pick(id, 25, key) }));
+      const ext = (key, pad) => { const v = rows.map((r) => r[key]).filter((x) => x !== null && x !== undefined); return v.length ? [d3.min(v) - pad, d3.max(v) + pad] : [0, 1]; };
+      lines(tBox, clim('temp'), { height: 180, yDomain: ext('temp', 1), xDomain, unit: ' °C', label: 'Air temperature at each board over the last 7 days' });
+      lines(hBox, clim('rh'), { height: 180, yDomain: ext('rh', 3), xDomain, unit: '%', label: 'Relative humidity at each board over the last 7 days' });
+    }
+
+    // KPI table
+    const kp = K.status === 'ok' ? K.data : [];
+    const kb = q('.tm-kpi tbody'); kb.replaceChildren();
+    kp.forEach((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = keyOf(r.element_id, r.day);
+      const pf = (v) => v === 'pass' ? 'tm-ok' : v === 'fail' ? 'tm-bad' : 'tm-muted';
+      tr.append(td(r.day), td(r.element_id), td(r.kpi1_mc_mean, 'tm-num'),
+        td(r.kpi2_hours_over, 'tm-num' + (r.kpi2_hours_over > 0 ? ' tm-bad' : '')),
+        chip(r.kpi2_result ?? '—', pf(r.kpi2_result)), td(r.kpi5_compliance_pct, 'tm-num'),
+        td(r.kpi6_last_mc, 'tm-num'), chip(r.kpi6_result ?? '—', pf(r.kpi6_result)));
+      kb.appendChild(tr);
+    });
+    q('.tm-kpi-empty').hidden = !(K.status === 'ok' && kp.length === 0);
+
+    // Events table
+    const ev = E.status === 'ok' ? E.data : [];
+    const eb = q('.tm-events tbody'); eb.replaceChildren();
+    ev.forEach((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = keyOf(r.event, r.element);
+      tr.append(td(r.event), td(r.start_t), td(r.end_t), td(r.water_l_m2, 'tm-num'), td(r.element), td(r.drying_h === null ? 'not dry yet' : r.drying_h, 'tm-num'));
+      eb.appendChild(tr);
+    });
+    q('.tm-events-empty').hidden = !(E.status === 'ok' && ev.length === 0);
+    q('.tm-events').hidden = E.status === 'ok' && ev.length === 0;
+
+    // Sensor table
+    const sb = q('.tm-sensors tbody'); sb.replaceChildren();
+    (S.status === 'ok' ? S.data : []).forEach((r) => {
+      const tr = document.createElement('tr');
+      const late = r.minutes_ago === null || r.minutes_ago > 60;
+      const slow = r.interval_min !== null && r.interval_min > 20;
+      tr.append(td(r.sensor), td(r.element), chip(r.status, r.status === 'active' ? 'tm-ok' : 'tm-muted'),
+        td(r.minutes_ago, 'tm-num' + (late ? ' tm-bad' : '')), td(r.interval_min, 'tm-num' + (slow ? ' tm-warn' : '')),
+        td(r.readings_24h, 'tm-num'), td(r.gateway));
+      sb.appendChild(tr);
+    });
+  });
+})();
+</script>
+
+<script>
+/* Isometric BIM view: each IFC element drawn as its bounding box, viewed from the front-right corner, sorted back to front. */
+(() => {
+  const root = document.querySelector('#dash-root .tm');
+  const box = root.querySelector('.tm-bim');
+  const fmtTime = d3.timeFormat('%b %-d, %H:%M');
+  let level = 'all', model = 'CB';
+  const inModel = (r) => String(r.bim_revision_id || '').startsWith('REV-' + model);
+  const NOTES = {
+    CB: 'Four calibration boards B1–B4 (Calibration_Boards.ifc): B1 reference, B2 wetted, B3 half covered, B4 on the Navitas roof. Each board takes the colour of its highest valid moisture reading in the last 2 hours; grey boards have no installed sensor.',
+    LM: 'Structural lab model (Project1.ifc), designed but not built. It is kept in the system so sensors can be linked to it if it is built later. Grey elements have no installed sensor.',
+  };
+  const C30 = Math.cos(Math.PI / 6), S30 = 0.5, SPAN = 1000;
+  const proj = (x, y, z) => [(x - (SPAN - y)) * C30, (x + (SPAN - y)) * S30 - z];
+  const inLevel = (e) => level === 'all' || (level === '1' ? e.z0 < 523 : e.z0 >= 523);
+  const state = (mc, cover, crit) => mc === null || mc === undefined ? 'none' : mc > crit ? 'bad' : mc >= cover ? 'warn' : 'ok';
+  const FILL = { ok: 'var(--color-ok)', warn: 'var(--color-warn)', bad: 'var(--color-bad)', none: 'var(--color-bg)' };
+
+  root.querySelectorAll('.tm-seg-btn[data-level]').forEach((b) => b.addEventListener('click', () => {
+    level = b.dataset.level;
+    root.querySelectorAll('.tm-seg-btn[data-level]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+    draw();
+  }));
+  root.querySelectorAll('.tm-seg-btn[data-model]').forEach((b) => b.addEventListener('click', () => {
+    model = b.dataset.model; level = 'all';
+    root.querySelectorAll('.tm-seg-btn[data-model]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+    root.querySelectorAll('.tm-seg-btn[data-level]').forEach((o) => o.setAttribute('aria-pressed', String(o.dataset.level === 'all')));
+    root.querySelector('.tm-levels').hidden = model !== 'LM';
+    const n = root.querySelector('.tm-bim-note'); if (n && n.firstChild) n.firstChild.textContent = NOTES[model] + '\n      ';
+    draw(); fillTable();
+  }));
+
+  // back-to-front order: a box is in front of another when it lies wholly beyond it along x, -y or z
+  function order(items) {
+    const ahead = (a, b) => a.x0 >= b.x1 - 0.5 || a.y1 <= b.y0 + 0.5 || a.z0 >= b.z1 - 0.5;
+    const before = new Map(items.map((i) => [i, []]));
+    items.forEach((a) => items.forEach((b) => { if (a !== b && ahead(a, b) && !ahead(b, a)) before.get(a).push(b); }));
+    const out = [], seen = new Set(), busy = new Set();
+    const visit = (n) => { if (seen.has(n)) return; if (busy.has(n)) return; busy.add(n); before.get(n).forEach(visit); busy.delete(n); seen.add(n); out.push(n); };
+    items.slice().sort((a, b) => (a.x0 + a.x1 - a.y0 - a.y1 + a.z0 + a.z1) - (b.x0 + b.x1 - b.y0 - b.y1 + b.z0 + b.z1)).forEach(visit);
+    return out;
+  }
+
+  function tipShow(tip, ev, lines) {
+    tip.replaceChildren(...lines.map((l, i) => { const d = document.createElement('div'); if (i === 0) d.className = 'tm-tip-t'; d.textContent = l; return d; }));
+    tip.hidden = false;
+    const r = box.getBoundingClientRect();
+    const x = ev.clientX - r.left, y = ev.clientY - r.top;
+    tip.style.left = `${Math.min(Math.max(0, x + 12), box.clientWidth - tip.offsetWidth)}px`;
+    tip.style.top = `${Math.max(0, y - tip.offsetHeight - 12)}px`;
+  }
+
+  function draw() {
+    const E = dash.data('bim_elements'), P = dash.data('bim_positions'), T = dash.data('thresholds');
+    if (E.status !== 'ok' || P.status !== 'ok') {
+      box.replaceChildren();
+      if (['error', 'connect', 'declined'].includes(E.status) || ['error', 'connect', 'declined'].includes(P.status)) {
+        box.classList.remove('dash-skeleton');
+        const d = document.createElement('div'); d.className = 'tm-fail'; d.textContent = 'Failed to load'; box.appendChild(d);
+      } else box.classList.add('dash-skeleton');
+      return;
+    }
+    box.classList.remove('dash-skeleton');
+    box.replaceChildren();
+    const thr = T.status === 'ok' ? T.data : [];
+    const crit = (thr.find((r) => r.threshold === 'critical_mc') || {}).value ?? 16;
+    const cover = (thr.find((r) => r.threshold === 'covering_mc') || {}).value ?? 15;
+
+    const els = E.data.filter((e) => inModel(e) && inLevel(e));
+    const shown = new Set(els.map((e) => e.element_id));
+    const pos = P.data.filter((p) => shown.has(p.host_element_id) && inModel(p));
+
+    const W = Math.max(300, box.clientWidth), H = 380, pad = 16;
+    const pts = [];
+    els.forEach((e) => [e.x0, e.x1].forEach((x) => [e.y0, e.y1].forEach((y) => [e.z0, e.z1].forEach((z) => pts.push(proj(x, y, z))))));
+    const [mx0, mx1] = d3.extent(pts, (p) => p[0]), [my0, my1] = d3.extent(pts, (p) => p[1]);
+    const k = Math.min((W - 2 * pad) / (mx1 - mx0), (H - 2 * pad) / (my1 - my0));
+    const ox = (W - (mx1 - mx0) * k) / 2 - mx0 * k, oy = (H - (my1 - my0) * k) / 2 - my0 * k;
+    const P2 = (x, y, z) => { const p = proj(x, y, z); return [ox + p[0] * k, oy + p[1] * k]; };
+    const poly = (cs) => cs.map((c) => P2(...c).join(',')).join(' ');
+
+    const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`)
+      .attr('role', 'img').attr('aria-label', 'Isometric view of the lab model with elements coloured by moisture state');
+    const tip = document.createElement('div'); tip.className = 'tm-tip'; tip.hidden = true; box.appendChild(tip);
+
+    order(els).forEach((e) => {
+      const st = e.active_sensors > 0 ? state(e.mc_now, cover, crit) : 'none';
+      const fill = FILL[st], op = st === 'none' ? 1 : 0.55;
+      const g = svg.append('g').attr('data-element', e.element_id).style('cursor', 'default');
+      const faces = [
+        { cs: [[e.x0, e.y0, e.z1], [e.x1, e.y0, e.z1], [e.x1, e.y1, e.z1], [e.x0, e.y1, e.z1]], shade: 0 },
+        { cs: [[e.x0, e.y0, e.z0], [e.x1, e.y0, e.z0], [e.x1, e.y0, e.z1], [e.x0, e.y0, e.z1]], shade: 0.08 },
+        { cs: [[e.x1, e.y0, e.z0], [e.x1, e.y1, e.z0], [e.x1, e.y1, e.z1], [e.x1, e.y0, e.z1]], shade: 0.16 },
+      ];
+      faces.forEach((f) => {
+        g.append('polygon').attr('points', poly(f.cs)).attr('fill', 'var(--color-bg)');
+        g.append('polygon').attr('points', poly(f.cs)).attr('fill', fill).attr('fill-opacity', op);
+        g.append('polygon').attr('points', poly(f.cs)).attr('fill', 'var(--color-fg)').attr('fill-opacity', f.shade)
+          .attr('stroke', 'var(--color-fg-muted)').attr('stroke-opacity', 0.55).attr('stroke-width', 0.8).attr('stroke-linejoin', 'round');
+      });
+      g.on('pointermove', (ev) => tipShow(tip, ev, [
+        `${e.name} · ${e.ifc_class}`,
+        `IFC GUID ${e.ifc_guid}`,
+        e.material,
+        e.active_sensors ? `${e.active_sensors} sensor(s) · MC now ${e.mc_now ?? '—'}%` : 'No sensor installed',
+      ])).on('pointerleave', () => { tip.hidden = true; });
+    });
+
+    pos.forEach((p) => {
+      const [cx, cy] = P2(p.x, p.y, p.z);
+      const st = p.sensor_id ? state(p.mc, cover, crit) : null;
+      const g = svg.append('g');
+      if (st) g.append('circle').attr('cx', cx).attr('cy', cy).attr('r', 6.5).attr('fill', FILL[st]).attr('stroke', 'var(--color-fg)').attr('stroke-width', 1.25);
+      else g.append('circle').attr('cx', cx).attr('cy', cy).attr('r', 5.5).attr('fill', 'var(--color-panel)').attr('stroke', 'var(--color-fg-muted)').attr('stroke-width', 1.5).attr('stroke-dasharray', '2 2');
+      const lab = model === 'CB' ? String(p.position_id).replace(/^CB-/, '') : p.position_id;
+      const leftSide = model === 'CB' && /-45$/.test(p.position_id);
+      g.append('text').attr('x', leftSide ? cx - 9 : cx + 9).attr('y', cy + 4).attr('text-anchor', leftSide ? 'end' : 'start').attr('font-size', 11).attr('fill', 'var(--color-fg)')
+        .attr('paint-order', 'stroke').attr('stroke', 'var(--color-bg)').attr('stroke-width', 3).text(lab);
+      g.on('pointermove', (ev) => tipShow(tip, ev, [
+        `Sensor position ${p.position_id} (${p.mark})`,
+        `${p.location_text}`,
+        `On ${p.host_element_name}${p.detail_type ? ' · ' + p.detail_type.replace('_', ' ') : ''}`,
+        p.sensor_id ? `${p.sensor_id} · MC ${p.mc ?? '—'}%${p.last_reading_t ? ' · ' + fmtTime(new Date(p.last_reading_t)) : ''}` : 'No sensor installed yet',
+      ])).on('pointerleave', () => { tip.hidden = true; });
+    });
+  }
+
+  const td = (t, c) => { const e = document.createElement('td'); if (c) e.className = c; e.textContent = t === null || t === undefined ? '—' : String(t); return e; };
+  dash.onData(() => {
+    draw();
+    const P = dash.data('bim_positions'), S = dash.data('bim_summary');
+    const inst = root.querySelector('.tm-bim-inst'), tot = root.querySelector('.tm-bim-tot');
+    inst.textContent = S.status === 'ok' && S.data.length ? String(S.data[0].installed) : '—';
+    tot.textContent = S.status === 'ok' && S.data.length ? String(S.data[0].total) : '—';
+    if (S.status === 'ok' || P.status === 'error') { inst.classList.remove('dash-skeleton'); tot.classList.remove('dash-skeleton'); }
+    fillTable();
+  });
+  function fillTable() {
+    const P = dash.data('bim_positions');
+    const tb = root.querySelector('.tm-pos tbody'); tb.replaceChildren();
+    (P.status === 'ok' ? P.data.filter(inModel) : []).forEach((p) => {
+      const tr = document.createElement('tr');
+      tr.append(td(p.position_id), td(p.host_element_name), td(p.detail_type), td(p.location_text), td(p.sensor_id), td(p.mc, 'tm-num'));
+      tb.appendChild(tr);
+    });
+  }
+})();
+</script>
+
+<script>
+(() => {
+  const root = document.querySelector('#dash-root .tm');
+  const BOARDS = [['E-B1', 'B1 reference'], ['E-B2', 'B2'], ['E-B3-OPEN', 'B3 open'], ['E-B3-COVERED', 'B3 covered'], ['E-B4', 'B4']];
+  const name = (id) => (BOARDS.find((b) => b[0] === id) || [id, id])[1];
+  const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const td = (t, c) => mk('td', c, t === null || t === undefined ? '—' : String(t));
+  const fail = (el) => { el.replaceChildren(mk('div', 'tm-fail', 'Failed to load')); };
+  const bad = (st) => ['error', 'connect', 'declined'].includes(st);
+  let selA = 'E-B1', selB = 'E-B4';
+  try { const s = JSON.parse(localStorage.getItem('tm-compare') || 'null'); if (s && s.a && s.b) { selA = s.a; selB = s.b; } } catch (e) { /* no storage */ }
+
+  const selectA = root.querySelector('.tm-cmp-a'), selectB = root.querySelector('.tm-cmp-b');
+  [selectA, selectB].forEach((sel, i) => {
+    BOARDS.forEach(([id, label]) => sel.append(new Option(label, id)));
+    sel.value = i === 0 ? selA : selB;
+    sel.addEventListener('change', () => {
+      selA = selectA.value; selB = selectB.value;
+      try { localStorage.setItem('tm-compare', JSON.stringify({ a: selA, b: selB })); } catch (e) { /* no storage */ }
+      draw();
+    });
+  });
+
+  function draw() {
+    const R = dash.data('readings'), MS = dash.data('mould_series'), MN = dash.data('mould_now'), BS = dash.data('board_stats'), T = dash.data('thresholds');
+    const lines = window.tmLines;
+    // comparison table: the two chosen boards
+    const tb = root.querySelector('.tm-cmp-table tbody'); tb.replaceChildren();
+    const stats = BS.status === 'ok' ? BS.data : [];
+    [selA, selB].forEach((id, i) => {
+      const r = stats.find((x) => x.element_id === id); if (!r) return;
+      const tr = mk('tr'); tr.dataset.key = encodeURIComponent(id);
+      const first = td(r.board); first.prepend(Object.assign(mk('i', 'tm-ln'), { style: `color: ${dash.colors[i]}; margin-right: 6px` }));
+      tr.append(first, td(r.mc25_now, 'tm-num'), td(r.mc45_now, 'tm-num'), td(r.mc25_mean, 'tm-num'), td(r.mc45_mean, 'tm-num'),
+        td(r.mc_max, 'tm-num' + (r.mc_max > 16 ? ' tm-bad' : '')), td(r.hours_over_16, 'tm-num' + (r.hours_over_16 > 0 ? ' tm-bad' : '')),
+        td(r.temp_mean, 'tm-num'), td(r.rh_mean, 'tm-num'), td(r.mould_m, 'tm-num'));
+      tb.append(tr);
+    });
+    // comparison charts
+    const box = root.querySelector('.tm-cmp-charts');
+    if (R.status !== 'ok' || !lines) {
+      if (bad(R.status)) { box.classList.remove('dash-skeleton'); fail(box); } else { box.replaceChildren(); box.classList.add('dash-skeleton'); }
+    } else {
+      box.classList.remove('dash-skeleton');
+      const rows = R.data.map((r) => ({ ...r, tt: new Date(r.t) })).sort((a, b) => a.tt - b.tt);
+      const xDomain = d3.extent(rows, (r) => r.tt);
+      const pick = (el, d, key) => rows.filter((r) => r.element_id === el && r.depth === d && r[key] !== null && r[key] !== undefined).map((r) => ({ t: r.tt, v: r[key] }));
+      const thr = T.status === 'ok' ? T.data : [];
+      const crit = thr.find((r) => r.threshold === 'critical_mc');
+      const mser = (el) => (MS.status === 'ok' ? MS.data : []).filter((r) => r.element_id === el && r.variant === 'wood').map((r) => ({ t: new Date(r.t), v: r.m })).sort((a, b) => a.t - b.t);
+      const specs = [
+        ['Moisture at 25 mm (%)', (el) => pick(el, 25, 'mc'), '%', true],
+        ['Moisture at 45 mm (%)', (el) => pick(el, 45, 'mc'), '%', true],
+        ['Air temperature at the sensor (°C)', (el) => pick(el, 25, 'temp'), ' °C', false],
+        ['Air humidity at the sensor (%)', (el) => pick(el, 25, 'rh'), '%', false],
+        ['Mould index (VTT, wood)', mser, '', false],
+      ];
+      box.replaceChildren();
+      const holders = specs.map(([title], i) => { const p = mk('div', 'tm-panel'); p.id = 'compare-' + i; p.append(mk('h3', '', title)); const c = mk('div', 'tm-chart'); p.append(c); box.append(p); return c; });
+      specs.forEach(([title, get, unit, isMc], i) => {
+        const series = [{ name: name(selA), color: dash.colors[0], pts: get(selA) }, { name: name(selB), color: dash.colors[1], pts: get(selB) }];
+        if (selA === selB) series.pop();
+        const vals = series.flatMap((s) => s.pts.map((p) => p.v));
+        let lo = vals.length ? d3.min(vals) : 0, hi = vals.length ? d3.max(vals) : 1;
+        const refs = [];
+        if (isMc && crit && hi >= crit.value - 3) { hi = Math.max(hi, crit.value + 0.5); refs.push({ name: 'Critical', value: crit.value, color: 'var(--cds-chart-status-critical)' }); }
+        if (i === 4) { lo = 0; hi = Math.max(hi, 1.1); refs.push({ name: 'Growth', value: 1, suffix: '', color: 'var(--cds-chart-status-critical)' }); }
+        const pad = Math.max((hi - lo) * 0.08, i === 4 ? 0.05 : 0.5);
+        lines(holders[i], series, { height: 170, yDomain: [i === 4 ? 0 : lo - pad, hi + pad], xDomain: i === 4 && series.some((s) => s.pts.length) ? d3.extent(series.flatMap((s) => s.pts), (p) => p.t) : xDomain, refs, unit, label: `${title}: ${name(selA)} compared with ${name(selB)}` });
+      });
+    }
+    // schedule table
+    const SS = dash.data('schedule_status');
+    const sr = SS.status === 'ok' ? SS.data : [];
+    const s0 = sr[0];
+    [['.tm-sch-stage', 'stage_name'], ['.tm-sch-next', 'next_step'], ['.tm-sch-days', 'days_left']].forEach(([sel, f]) => { const el = root.querySelector(sel); if (el) el.textContent = s0 && s0[f] !== null && s0[f] !== undefined ? String(s0[f]) : '—'; });
+    const sb = root.querySelector('.tm-sch tbody'); sb.replaceChildren();
+    sr.forEach((r) => {
+      const tr = mk('tr'); tr.dataset.key = encodeURIComponent(r.element_id);
+      const vc = /^Ready/.test(r.verdict || '') ? 'tm-ok' : /^On track/.test(r.verdict || '') ? 'tm-ok' : /^At risk/.test(r.verdict || '') ? 'tm-bad' : 'tm-muted';
+      const vtd = mk('td'); vtd.append(mk('span', 'tm-chip ' + vc, r.verdict || '—'));
+      const dry = r.drying_pp_per_day === null || r.drying_pp_per_day === undefined ? null : (r.drying_pp_per_day > 0 ? '+' : '') + r.drying_pp_per_day;
+      tr.append(td(r.board), td(r.orientation), td(r.protection), td(r.days_since_wetting, 'tm-num'), td(r.mc_now, 'tm-num' + (r.limit_mc !== null && r.mc_now > r.limit_mc ? ' tm-bad' : '')),
+        td(dry, 'tm-num'), td(r.est_days_to_limit, 'tm-num'), vtd);
+      sb.append(tr);
+    });
+    // mould table
+    const mb = root.querySelector('.tm-mould-table tbody'); mb.replaceChildren();
+    (MN.status === 'ok' ? MN.data : []).forEach((r) => {
+      const tr = mk('tr'); tr.dataset.key = encodeURIComponent(r.element_id);
+      const cls = (m) => 'tm-num' + (m >= 1 ? ' tm-bad' : m >= 0.5 ? ' tm-warn' : '');
+      tr.append(td(r.board), td(r.m_wood, cls(r.m_wood)), td(r.days_wood, 'tm-num' + (r.days_wood !== null && r.days_wood <= 7 ? ' tm-bad' : r.days_wood !== null && r.days_wood <= 30 ? ' tm-warn' : '')),
+        td(r.m_air, cls(r.m_air)), td(r.days_air, 'tm-num'), td(r.rh_wood, 'tm-num'), td(r.temperature, 'tm-num'));
+      mb.append(tr);
+    });
+    // mould chart
+    const mc = root.querySelector('.tm-mould-chart');
+    if (MS.status !== 'ok' || !lines) {
+      if (bad(MS.status)) { mc.classList.remove('dash-skeleton'); fail(mc); } else { mc.replaceChildren(); mc.classList.add('dash-skeleton'); }
+    } else {
+      mc.classList.remove('dash-skeleton');
+      const series = BOARDS.map(([id, label], i) => ({ name: label, color: dash.colors[i % dash.colors.length], pts: MS.data.filter((r) => r.element_id === id && r.variant === 'wood').map((r) => ({ t: new Date(r.t), v: r.m })).sort((a, b) => a.t - b.t) }));
+      const all = series.flatMap((s) => s.pts);
+      const hi = Math.max(1.1, all.length ? d3.max(all, (p) => p.v) : 0);
+      lines(mc, series, { height: 220, yDomain: [0, hi * 1.05], xDomain: all.length ? d3.extent(all, (p) => p.t) : [new Date(Date.now() - 864e5), new Date()], refs: [{ name: 'Growth', value: 1, suffix: '', color: 'var(--cds-chart-status-critical)' }], unit: '', label: 'Mould index over time per board, from the wood moisture' });
+    }
+  }
+  dash.onData(draw);
+})();
+</script>
+<script>
+/* B4 vs DMI weather, and day/night (hour-of-day) profiles */
+(() => {
+  const root = document.querySelector('#dash-root .tm');
+  const BOARDS = [['E-B1', 'B1 reference'], ['E-B2', 'B2'], ['E-B3-OPEN', 'B3 open'], ['E-B3-COVERED', 'B3 covered'], ['E-B4', 'B4']];
+  const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const bad = (st) => ['error', 'connect', 'declined'].includes(st);
+  const fmtTime = d3.timeFormat('%b %-d, %H:%M'), fmtDay = d3.timeFormat('%b %-d');
+  const state = (el, st) => { if (st === 'ok') { el.classList.remove('dash-skeleton'); return true; } if (bad(st)) { el.classList.remove('dash-skeleton'); el.replaceChildren(mk('div', 'tm-fail', 'Failed to load')); } else { el.replaceChildren(); el.classList.add('dash-skeleton'); } return false; };
+
+  function bars(el, pts, o) {
+    el.replaceChildren();
+    if (!pts.length) { el.append(mk('p', 'tm-empty', 'No data.')); return; }
+    const W = Math.max(240, el.clientWidth), H = o.height;
+    const hi = Math.max(o.minMax || 1, d3.max(pts, (p) => p.v));
+    const y = d3.scaleLinear([0, hi], [H - 22, 8]).nice();
+    const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', o.label);
+    const ticks = y.ticks(4), tf = y.tickFormat(4);
+    const probe = svg.append('text').attr('font-size', 11).text(d3.max(ticks, (t) => tf(t)));
+    const left = Math.ceil(probe.node().getComputedTextLength()) + 8; probe.remove();
+    const x = d3.scaleTime(o.xDomain, [left, W - 8]);
+    svg.append('g').selectAll('line').data(ticks).join('line').attr('x1', left).attr('x2', W - 8).attr('y1', (d) => y(d)).attr('y2', (d) => y(d)).attr('stroke', 'var(--cds-chart-grid)');
+    svg.append('g').selectAll('text').data(ticks).join('text').attr('x', left - 6).attr('y', (d) => y(d)).attr('dy', '0.32em').attr('text-anchor', 'end').attr('font-size', 11).attr('fill', 'var(--cds-text-secondary)').text((d) => tf(d));
+    const days = d3.timeDay.range(d3.timeDay.ceil(o.xDomain[0]), o.xDomain[1]);
+    const step = Math.max(1, Math.ceil(days.length / Math.max(1, Math.floor((W - left - 8) / 60))));
+    svg.append('g').selectAll('text').data(days.filter((d, i) => i % step === 0)).join('text').attr('x', (d) => x(d)).attr('y', H - 5).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--cds-text-secondary)').text((d) => fmtDay(d));
+    const bw = Math.max(1, (x(new Date(o.xDomain[0].getTime() + 3600e3)) - x(o.xDomain[0])) - 0.5);
+    svg.append('g').selectAll('rect').data(pts.filter((p) => p.v > 0)).join('rect').attr('x', (p) => x(p.t)).attr('width', bw).attr('y', (p) => y(p.v)).attr('height', (p) => y(0) - y(p.v)).style('fill', o.color);
+    svg.append('line').attr('x1', left).attr('x2', W - 8).attr('y1', H - 22).attr('y2', H - 22).attr('stroke', 'var(--cds-chart-axis)');
+    const tip = mk('div', 'tm-tip'); tip.hidden = true; el.append(tip);
+    const bis = d3.bisector((p) => p.t).center;
+    svg.append('rect').attr('x', left).attr('y', 0).attr('width', W - 8 - left).attr('height', H).attr('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [mx] = d3.pointer(ev); const p = pts[bis(pts, x.invert(mx))];
+        tip.replaceChildren(mk('div', 'tm-tip-t', fmtTime(p.t)), mk('div', '', `Rain: ${p.v} mm`)); tip.hidden = false;
+        const sc = el.clientWidth / W, tw = tip.offsetWidth;
+        tip.style.left = `${Math.min(Math.max(0, x(p.t) * sc - tw / 2), el.clientWidth - tw)}px`; tip.style.top = '0px';
+      })
+      .on('pointerleave', () => { tip.hidden = true; });
+  }
+
+  function hourChart(el, series, o) {
+    el.replaceChildren();
+    const all = series.flatMap((s) => s.pts);
+    if (!all.length) { el.append(mk('p', 'tm-empty', 'No readings in the last 7 days.')); return; }
+    const W = Math.max(240, el.clientWidth), H = o.height;
+    const y = d3.scaleLinear(o.yDomain, [H - 22, 8]).nice();
+    const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', o.label);
+    const ticks = y.ticks(4), tf = y.tickFormat(4);
+    const probe = svg.append('text').attr('font-size', 11).text(d3.max(ticks, (t) => tf(t)));
+    const left = Math.ceil(probe.node().getComputedTextLength()) + 8; probe.remove();
+    const x = d3.scaleLinear([0, 23], [left, W - 8]);
+    svg.append('g').selectAll('line').data(ticks).join('line').attr('x1', left).attr('x2', W - 8).attr('y1', (d) => y(d)).attr('y2', (d) => y(d)).attr('stroke', 'var(--cds-chart-grid)');
+    svg.append('g').selectAll('text').data(ticks).join('text').attr('x', left - 6).attr('y', (d) => y(d)).attr('dy', '0.32em').attr('text-anchor', 'end').attr('font-size', 11).attr('fill', 'var(--cds-text-secondary)').text((d) => tf(d));
+    const hx = W - left > 300 ? [0, 3, 6, 9, 12, 15, 18, 21] : [0, 6, 12, 18];
+    svg.append('g').selectAll('text').data(hx).join('text').attr('x', (d) => x(d)).attr('y', H - 5).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--cds-text-secondary)').text((d) => String(d).padStart(2, '0') + ':00');
+    svg.append('line').attr('x1', left).attr('x2', W - 8).attr('y1', H - 22).attr('y2', H - 22).attr('stroke', 'var(--cds-chart-axis)');
+    const line = d3.line().x((p) => x(p.h)).y((p) => y(p.v));
+    series.forEach((s) => { if (s.pts.length) svg.append('path').datum(s.pts).attr('fill', 'none').style('stroke', s.color).attr('stroke-width', 1.75).attr('d', line); });
+    const dots = series.map((s) => svg.append('circle').attr('r', 3.5).style('fill', s.color).attr('visibility', 'hidden'));
+    const tip = mk('div', 'tm-tip'); tip.hidden = true; el.append(tip);
+    svg.append('rect').attr('x', left).attr('y', 0).attr('width', W - 8 - left).attr('height', H).attr('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [mx] = d3.pointer(ev); const h = Math.max(0, Math.min(23, Math.round(x.invert(mx))));
+        tip.replaceChildren(mk('div', 'tm-tip-t', `${String(h).padStart(2, '0')}:00–${String(h).padStart(2, '0')}:59`));
+        let py = H;
+        series.forEach((s, i) => { const p = s.pts.find((q) => q.h === h); if (!p) { dots[i].attr('visibility', 'hidden'); return; } dots[i].attr('cx', x(h)).attr('cy', y(p.v)).attr('visibility', 'visible'); py = Math.min(py, y(p.v)); tip.append(mk('div', '', `${s.name}: ${p.v}${o.unit}`)); });
+        tip.hidden = false;
+        const sc = el.clientWidth / W, tw = tip.offsetWidth;
+        tip.style.left = `${Math.min(Math.max(0, x(h) * sc - tw / 2), el.clientWidth - tw)}px`;
+        tip.style.top = `${Math.max(0, py * sc - tip.offsetHeight - 12)}px`;
+      })
+      .on('pointerleave', () => { dots.forEach((d) => d.attr('visibility', 'hidden')); tip.hidden = true; });
+  }
+
+  dash.onData(() => {
+    const W = dash.data('weather_hourly'), R = dash.data('readings'), HP = dash.data('hourly_profile'), T = dash.data('thresholds');
+    const lines = window.tmLines;
+    const rainEl = root.querySelector('.tm-w-rain'), mcEl = root.querySelector('.tm-w-mc'), tEl = root.querySelector('.tm-w-temp'), hEl = root.querySelector('.tm-w-rh');
+    const wrows = W.status === 'ok' ? W.data.map((r) => ({ ...r, tt: new Date(r.t) })).sort((a, b) => a.tt - b.tt) : [];
+    const b4 = R.status === 'ok' ? R.data.filter((r) => r.element_id === 'E-B4').map((r) => ({ ...r, tt: new Date(r.t) })).sort((a, b) => a.tt - b.tt) : [];
+    const ext = [wrows.length ? wrows[0].tt : null, b4.length ? b4[0].tt : null].filter(Boolean);
+    const xDomain = [ext.length ? new Date(Math.min(...ext)) : new Date(Date.now() - 7 * 864e5), new Date()];
+    if (state(rainEl, W.status)) bars(rainEl, wrows.map((r) => ({ t: r.tt, v: r.rain_mm ?? 0 })), { height: 150, xDomain, color: dash.colors[0], minMax: 1, label: 'Hourly rain at DMI Ødum over the last 7 days' });
+    if (state(mcEl, R.status) && lines) {
+      const crit = (T.status === 'ok' ? T.data : []).find((r) => r.threshold === 'critical_mc');
+      const s = [25, 45].map((d, i) => ({ name: `B4 ${d} mm`, color: dash.colors[i], pts: b4.filter((r) => r.depth === d && r.mc !== null).map((r) => ({ t: r.tt, v: r.mc })) }));
+      const v = s.flatMap((q) => q.pts.map((p) => p.v));
+      lines(mcEl, s, { height: 170, yDomain: [v.length ? Math.max(0, d3.min(v) - 1) : 0, Math.max(v.length ? d3.max(v) + 1 : 20, crit ? crit.value + 1 : 17)], xDomain, refs: crit ? [{ name: 'Critical', value: crit.value, color: 'var(--cds-chart-status-critical)' }] : [], unit: '%', label: 'B4 moisture at 25 and 45 mm over the last 7 days' });
+    }
+    [[tEl, 'temp', ' °C', 'Temperature at B4 and at DMI Ødum over the last 7 days'], [hEl, 'rh', '%', 'Humidity at B4 and at DMI Ødum over the last 7 days']].forEach(([el, key, unit, label]) => {
+      if (R.status !== 'ok' || W.status !== 'ok') { state(el, bad(R.status) || bad(W.status) ? 'error' : 'loading'); return; }
+      el.classList.remove('dash-skeleton');
+      if (!lines) return;
+      const s = [{ name: 'B4 sensor (25 mm)', color: dash.colors[0], pts: b4.filter((r) => r.depth === 25 && r[key] !== null).map((r) => ({ t: r.tt, v: r[key] })) },
+                 { name: 'DMI Ødum air', color: dash.colors[2], pts: wrows.filter((r) => r[key] !== null).map((r) => ({ t: r.tt, v: r[key] })) }];
+      const v = s.flatMap((q) => q.pts.map((p) => p.v));
+      lines(el, s, { height: 170, yDomain: v.length ? [d3.min(v) - 1, d3.max(v) + 1] : [0, 1], xDomain, unit, label });
+    });
+    const box = root.querySelector('.tm-dn'), dT = root.querySelector('.tm-dn-temp'), dH = root.querySelector('.tm-dn-rh');
+    if (!state(box, HP.status)) { state(dT, HP.status); state(dH, HP.status); return; }
+    state(dT, 'ok'); state(dH, 'ok');
+    const hp = HP.data;
+    const mcv = hp.map((r) => r.mc).filter((v) => v !== null);
+    const yDomain = mcv.length ? [Math.max(0, d3.min(mcv) - 0.5), d3.max(mcv) + 0.5] : [0, 1];
+    box.replaceChildren();
+    const holders = BOARDS.map(([id, label]) => { const p = mk('div', 'tm-panel'); p.id = 'dn-' + id.slice(2).toLowerCase(); p.append(mk('h3', '', label)); const c = mk('div', 'tm-chart'); p.append(c); box.append(p); return c; });
+    BOARDS.forEach(([id, label], i) => {
+      const s = [25, 45].map((d, j) => ({ name: `${d} mm`, color: dash.colors[j], pts: hp.filter((r) => r.element_id === id && r.depth === d && r.mc !== null).map((r) => ({ h: r.hour, v: r.mc })).sort((a, b) => a.h - b.h) }));
+      hourChart(holders[i], s, { height: 170, yDomain, unit: '%', label: `${label}: average moisture by hour of the day, 25 and 45 mm` });
+    });
+    const clim = (key) => BOARDS.map(([id, label], i) => ({ name: label, color: dash.colors[i % dash.colors.length], pts: hp.filter((r) => r.element_id === id && r.depth === 25 && r[key] !== null).map((r) => ({ h: r.hour, v: r[key] })).sort((a, b) => a.h - b.h) }));
+    const ex = (key, pad) => { const v = hp.map((r) => r[key]).filter((x) => x !== null); return v.length ? [d3.min(v) - pad, d3.max(v) + pad] : [0, 1]; };
+    hourChart(dT, clim('temp'), { height: 180, yDomain: ex('temp', 1), unit: ' °C', label: 'Average air temperature at each board by hour of the day' });
+    hourChart(dH, clim('rh'), { height: 180, yDomain: ex('rh', 2), unit: '%', label: 'Average air humidity at each board by hour of the day' });
+  });
+})();
+</script>
