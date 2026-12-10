@@ -19,6 +19,7 @@
   --cds-surface-popover: #ffffff; --cds-border: #d8d4ca; --cds-shadow-popover: 0 4px 16px rgba(0,0,0,.12);
   --cds-text-secondary: #6b6862; --cds-chart-grid: #ebe8e1; --cds-chart-axis: #b9b5ab;
   --cds-chart-status-critical: #c0392b; --cds-chart-reference: #8a857b;
+  --sev-red: #c0392b; --sev-orange: #d9691f; --sev-yellow: #e3b52a; --sev-green: #2f7d4f;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -27,6 +28,7 @@
     --cds-surface-popover: #2b2b29; --cds-border: #45443f; --cds-shadow-popover: 0 4px 16px rgba(0,0,0,.5);
     --cds-text-secondary: #a19e96; --cds-chart-grid: #2f2e2b; --cds-chart-axis: #57554f;
     --cds-chart-status-critical: #ef6b5b; --cds-chart-reference: #8f8b82;
+    --sev-red: #e5584a; --sev-orange: #e8843a; --sev-yellow: #e9c046; --sev-green: #4fae76;
   }
 }
 * { box-sizing: border-box; }
@@ -54,7 +56,7 @@ window.TM_CONFIG = {
   refreshMinutes: 5,
 };
 window.dash = (() => {
-  const SOURCES = ['readings', 'kpi_daily', 'sensors', 'thresholds', 'events', 'boards_now', 'weather_hourly', 'hourly_profile', 'schedule_status', 'mould_series', 'mould_now', 'bim_elements', 'bim_positions'];
+  const SOURCES = ['readings', 'kpi_daily', 'sensors', 'thresholds', 'events', 'boards_now', 'weather_hourly', 'hourly_profile', 'schedule_status', 'mould_series', 'mould_now', 'bim_elements', 'bim_positions', 'decision_support'];
   const store = {}; const calcs = {}; const subs = [];
   SOURCES.forEach((s) => { store[s] = { status: 'loading', data: [] }; });
   const dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
@@ -102,7 +104,7 @@ window.dash = (() => {
 <body>
 <header class="site-bar"><div class="site-bar-in">
   <nav aria-label="Sections">
-    <a href="#boards">Boards</a><a href="#schedule">Schedule</a><a href="#moisture-chart">Moisture</a><a href="#b4-weather">B4 &amp; weather</a><a href="#day-night">Day/night</a><a href="#compare">Compare</a><a href="#mould">Mould</a><a href="#bim-model">BIM</a><a href="#kpis">KPIs</a><a href="#sensors">Sensors</a>
+    <a href="#boards">Boards</a><a href="#decision">Decisions</a><a href="#schedule">Schedule</a><a href="#moisture-chart">Moisture</a><a href="#b4-weather">B4 &amp; weather</a><a href="#day-night">Day/night</a><a href="#compare">Compare</a><a href="#mould">Mould</a><a href="#bim-model">BIM</a><a href="#kpis">KPIs</a><a href="#sensors">Sensors</a>
   </nav>
   <div class="site-status"><span id="tm-updated">Loading data…</span><button type="button" id="tm-refresh">Refresh</button></div>
 </div></header>
