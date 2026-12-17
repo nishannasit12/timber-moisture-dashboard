@@ -46,6 +46,13 @@ footer { max-width: 1280px; margin: 0 auto; padding: 0 20px 40px; font-size: 12.
 section[id], div[id$="-chart"] { scroll-margin-top: 64px; }
 .dash-skeleton { position: relative; color: transparent !important; background: linear-gradient(90deg, var(--color-border-line) 0%, var(--color-panel) 50%, var(--color-border-line) 100%); background-size: 200% 100%; animation: sk 1.4s linear infinite; border-radius: 6px; }
 @keyframes sk { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.tm-asof-form { display: inline-flex; gap: 6px; align-items: center; }
+.tm-asof-form input { font: inherit; font-size: 12.5px; padding: 2px 6px; border-radius: 6px; border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); color-scheme: light dark; }
+.tm-asof-form button { font: inherit; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); cursor: pointer; }
+.asof-banner { max-width: 1280px; margin: 0 auto 8px; padding: 8px 20px; border-radius: 8px; font-size: 13.5px; background: color-mix(in srgb, var(--sev-yellow) 22%, var(--color-panel)); border: 1px solid color-mix(in srgb, var(--sev-yellow) 60%, transparent); color: var(--color-fg); }
+.asof-banner a, .asof-banner button.linklike { color: inherit; font-weight: 600; }
+.asof-banner button.linklike { font: inherit; font-weight: 600; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+body.is-asof .site-bar { border-bottom-color: var(--sev-yellow); }
 .dash-select { font: inherit; font-size: 14px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); }
 </style>
 <script>
@@ -55,6 +62,32 @@ window.TM_CONFIG = {
   key: 'sb_publishable_4TNpUwcO3oTvPneTCOBrUw_1rhVQeiw',
   refreshMinutes: 5,
 };
+/* "View as of": ?until=2026-12-16T09:00 (Danish time), or with Z / +01:00. A date alone means the end of that day. */
+window.TM_ASOF = (() => {
+  const raw = new URLSearchParams(location.search).get('until');
+  if (!raw) return null;
+  const m = raw.trim().match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?(Z|[+-]\d{2}:?\d{2})?$/);
+  if (!m) return { raw, error: 'format' };
+  const [, y, mo, d, h = '23', mi = '59', s = '00', zone] = m;
+  let date;
+  if (zone) {
+    const z = zone === 'Z' ? 'Z' : zone.replace(/^([+-]\d{2})(\d{2})$/, '$1:$2');
+    date = new Date(`${y}-${mo}-${d}T${h}:${mi}:${s}${z}`);
+  } else {
+    // wall-clock time in Copenhagen -> instant
+    const off = (ms) => {
+      const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Copenhagen', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })
+        .formatToParts(new Date(ms)).map((x) => [x.type, x.value]));
+      return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - Math.floor(ms / 1000) * 1000;
+    };
+    const guess = Date.UTC(+y, +mo - 1, +d, +h, +mi, +s);
+    let t = guess - off(guess); t = guess - off(t);
+    date = new Date(t);
+  }
+  if (isNaN(date)) return { raw, error: 'format' };
+  if (date.getTime() > Date.now()) return { raw, error: 'future' };
+  return { raw, date };
+})();
 window.dash = (() => {
   const SOURCES = ['readings', 'kpi_daily', 'sensors', 'thresholds', 'events', 'boards_now', 'weather_hourly', 'hourly_profile', 'schedule_status', 'mould_series', 'mould_now', 'bim_elements', 'bim_positions', 'decision_support'];
   const store = {}; const calcs = {}; const subs = [];
@@ -62,6 +95,7 @@ window.dash = (() => {
   const dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
   const colors = dark ? ['#5b9cf0', '#f0a050', '#3fbfae', '#b18af0', '#e8719a'] : ['#2563c9', '#d9711f', '#14897b', '#7c4dc9', '#c23b6c'];
   let pending = 0, lastUpdated = null;
+  const asOf = window.TM_ASOF && window.TM_ASOF.date ? window.TM_ASOF.date : null;
   function calcResult(name) {
     const c = calcs[name]; const ins = c.inputs.map((i) => api.data(i));
     if (ins.some((d) => d.status === 'error')) return { status: 'error', data: [] };
@@ -72,7 +106,7 @@ window.dash = (() => {
   function notify() { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => subs.forEach((f) => { try { f(); } catch (e) { console.error(e); } })); }
   async function fetchOne(name) {
     const { url, key } = window.TM_CONFIG;
-    const r = await fetch(`${url}/rest/v1/rpc/web_dataset`, { method: 'POST', headers: { apikey: key, 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ p_name: name }) });
+    const r = await fetch(`${url}/rest/v1/rpc/web_dataset`, { method: 'POST', headers: { apikey: key, 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(asOf ? { p_name: name, p_until: asOf.toISOString() } : { p_name: name }) });
     if (!r.ok) throw new Error(`${name}: HTTP ${r.status}`);
     const j = await r.json();
     return Array.isArray(j) ? j : [];
@@ -96,6 +130,8 @@ window.dash = (() => {
     onData(fn) { subs.push(fn); notify(); },
     refresh,
     redraw: notify,
+    asOf,
+    now: () => (asOf ? new Date(asOf.getTime()) : new Date()),
   };
   return api;
 })();
@@ -106,6 +142,16 @@ window.dash = (() => {
   <nav aria-label="Sections">
     <a href="#boards">Boards</a><a href="#decision">Decisions</a><a href="#schedule">Schedule</a><a href="#moisture-chart">Moisture</a><a href="#b4-weather">B4 &amp; weather</a><a href="#day-night">Day/night</a><a href="#compare">Compare</a><a href="#mould">Mould</a><a href="#bim-model">BIM</a><a href="#kpis">KPIs</a><a href="#sensors">Sensors</a>
   </nav>
-  <div class="site-status"><span id="tm-updated">Loading data…</span><button type="button" id="tm-refresh">Refresh</button></div>
-</div></header>
+  <div class="site-status">
+    <span id="tm-updated">Loading data…</span>
+    <form id="tm-asof-form" class="tm-asof-form" aria-label="View the dashboard as it was at a moment">
+      <label for="tm-asof-input">View as of</label>
+      <input type="datetime-local" id="tm-asof-input" step="60" min="2026-11-19T00:00">
+      <button type="submit">Show</button>
+    </form>
+    <button type="button" id="tm-refresh">Refresh</button>
+  </div>
+</div>
+<div id="tm-asof-banner" class="asof-banner" role="status" hidden></div>
+</header>
 <main><div id="dash-root">

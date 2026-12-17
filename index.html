@@ -46,6 +46,13 @@ footer { max-width: 1280px; margin: 0 auto; padding: 0 20px 40px; font-size: 12.
 section[id], div[id$="-chart"] { scroll-margin-top: 64px; }
 .dash-skeleton { position: relative; color: transparent !important; background: linear-gradient(90deg, var(--color-border-line) 0%, var(--color-panel) 50%, var(--color-border-line) 100%); background-size: 200% 100%; animation: sk 1.4s linear infinite; border-radius: 6px; }
 @keyframes sk { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.tm-asof-form { display: inline-flex; gap: 6px; align-items: center; }
+.tm-asof-form input { font: inherit; font-size: 12.5px; padding: 2px 6px; border-radius: 6px; border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); color-scheme: light dark; }
+.tm-asof-form button { font: inherit; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); cursor: pointer; }
+.asof-banner { max-width: 1280px; margin: 0 auto 8px; padding: 8px 20px; border-radius: 8px; font-size: 13.5px; background: color-mix(in srgb, var(--sev-yellow) 22%, var(--color-panel)); border: 1px solid color-mix(in srgb, var(--sev-yellow) 60%, transparent); color: var(--color-fg); }
+.asof-banner a, .asof-banner button.linklike { color: inherit; font-weight: 600; }
+.asof-banner button.linklike { font: inherit; font-weight: 600; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+body.is-asof .site-bar { border-bottom-color: var(--sev-yellow); }
 .dash-select { font: inherit; font-size: 14px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); }
 </style>
 <script>
@@ -55,6 +62,32 @@ window.TM_CONFIG = {
   key: 'sb_publishable_4TNpUwcO3oTvPneTCOBrUw_1rhVQeiw',
   refreshMinutes: 5,
 };
+/* "View as of": ?until=2026-12-16T09:00 (Danish time), or with Z / +01:00. A date alone means the end of that day. */
+window.TM_ASOF = (() => {
+  const raw = new URLSearchParams(location.search).get('until');
+  if (!raw) return null;
+  const m = raw.trim().match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?(Z|[+-]\d{2}:?\d{2})?$/);
+  if (!m) return { raw, error: 'format' };
+  const [, y, mo, d, h = '23', mi = '59', s = '00', zone] = m;
+  let date;
+  if (zone) {
+    const z = zone === 'Z' ? 'Z' : zone.replace(/^([+-]\d{2})(\d{2})$/, '$1:$2');
+    date = new Date(`${y}-${mo}-${d}T${h}:${mi}:${s}${z}`);
+  } else {
+    // wall-clock time in Copenhagen -> instant
+    const off = (ms) => {
+      const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Copenhagen', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })
+        .formatToParts(new Date(ms)).map((x) => [x.type, x.value]));
+      return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - Math.floor(ms / 1000) * 1000;
+    };
+    const guess = Date.UTC(+y, +mo - 1, +d, +h, +mi, +s);
+    let t = guess - off(guess); t = guess - off(t);
+    date = new Date(t);
+  }
+  if (isNaN(date)) return { raw, error: 'format' };
+  if (date.getTime() > Date.now()) return { raw, error: 'future' };
+  return { raw, date };
+})();
 window.dash = (() => {
   const SOURCES = ['readings', 'kpi_daily', 'sensors', 'thresholds', 'events', 'boards_now', 'weather_hourly', 'hourly_profile', 'schedule_status', 'mould_series', 'mould_now', 'bim_elements', 'bim_positions', 'decision_support'];
   const store = {}; const calcs = {}; const subs = [];
@@ -62,6 +95,7 @@ window.dash = (() => {
   const dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
   const colors = dark ? ['#5b9cf0', '#f0a050', '#3fbfae', '#b18af0', '#e8719a'] : ['#2563c9', '#d9711f', '#14897b', '#7c4dc9', '#c23b6c'];
   let pending = 0, lastUpdated = null;
+  const asOf = window.TM_ASOF && window.TM_ASOF.date ? window.TM_ASOF.date : null;
   function calcResult(name) {
     const c = calcs[name]; const ins = c.inputs.map((i) => api.data(i));
     if (ins.some((d) => d.status === 'error')) return { status: 'error', data: [] };
@@ -72,7 +106,7 @@ window.dash = (() => {
   function notify() { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => subs.forEach((f) => { try { f(); } catch (e) { console.error(e); } })); }
   async function fetchOne(name) {
     const { url, key } = window.TM_CONFIG;
-    const r = await fetch(`${url}/rest/v1/rpc/web_dataset`, { method: 'POST', headers: { apikey: key, 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ p_name: name }) });
+    const r = await fetch(`${url}/rest/v1/rpc/web_dataset`, { method: 'POST', headers: { apikey: key, 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(asOf ? { p_name: name, p_until: asOf.toISOString() } : { p_name: name }) });
     if (!r.ok) throw new Error(`${name}: HTTP ${r.status}`);
     const j = await r.json();
     return Array.isArray(j) ? j : [];
@@ -96,6 +130,8 @@ window.dash = (() => {
     onData(fn) { subs.push(fn); notify(); },
     refresh,
     redraw: notify,
+    asOf,
+    now: () => (asOf ? new Date(asOf.getTime()) : new Date()),
   };
   return api;
 })();
@@ -106,8 +142,18 @@ window.dash = (() => {
   <nav aria-label="Sections">
     <a href="#boards">Boards</a><a href="#decision">Decisions</a><a href="#schedule">Schedule</a><a href="#moisture-chart">Moisture</a><a href="#b4-weather">B4 &amp; weather</a><a href="#day-night">Day/night</a><a href="#compare">Compare</a><a href="#mould">Mould</a><a href="#bim-model">BIM</a><a href="#kpis">KPIs</a><a href="#sensors">Sensors</a>
   </nav>
-  <div class="site-status"><span id="tm-updated">Loading data…</span><button type="button" id="tm-refresh">Refresh</button></div>
-</div></header>
+  <div class="site-status">
+    <span id="tm-updated">Loading data…</span>
+    <form id="tm-asof-form" class="tm-asof-form" aria-label="View the dashboard as it was at a moment">
+      <label for="tm-asof-input">View as of</label>
+      <input type="datetime-local" id="tm-asof-input" step="60" min="2026-11-19T00:00">
+      <button type="submit">Show</button>
+    </form>
+    <button type="button" id="tm-refresh">Refresh</button>
+  </div>
+</div>
+<div id="tm-asof-banner" class="asof-banner" role="status" hidden></div>
+</header>
 <main><div id="dash-root">
 <style>
 #dash-root .tm { display: grid; gap: var(--cds-gap-lg); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
@@ -1024,7 +1070,7 @@ dash.calc('sensor_health_summary', {
       const series = BOARDS.map(([id, label], i) => ({ name: label, color: dash.colors[i % dash.colors.length], pts: MS.data.filter((r) => r.element_id === id && r.variant === 'wood').map((r) => ({ t: new Date(r.t), v: r.m })).sort((a, b) => a.t - b.t) }));
       const all = series.flatMap((s) => s.pts);
       const hi = Math.max(1.1, all.length ? d3.max(all, (p) => p.v) : 0);
-      lines(mc, series, { height: 220, yDomain: [0, hi * 1.05], xDomain: all.length ? d3.extent(all, (p) => p.t) : [new Date(Date.now() - 864e5), new Date()], refs: [{ name: 'Growth', value: 1, suffix: '', color: 'var(--cds-chart-status-critical)' }], unit: '', label: 'Mould index over time per board, from the wood moisture' });
+      lines(mc, series, { height: 220, yDomain: [0, hi * 1.05], xDomain: all.length ? d3.extent(all, (p) => p.t) : [new Date(dash.now().getTime() - 864e5), dash.now()], refs: [{ name: 'Growth', value: 1, suffix: '', color: 'var(--cds-chart-status-critical)' }], unit: '', label: 'Mould index over time per board, from the wood moisture' });
     }
   }
   dash.onData(draw);
@@ -1112,7 +1158,7 @@ dash.calc('sensor_health_summary', {
     const wrows = W.status === 'ok' ? W.data.map((r) => ({ ...r, tt: new Date(r.t) })).sort((a, b) => a.tt - b.tt) : [];
     const b4 = R.status === 'ok' ? R.data.filter((r) => r.element_id === 'E-B4').map((r) => ({ ...r, tt: new Date(r.t) })).sort((a, b) => a.tt - b.tt) : [];
     const ext = [wrows.length ? wrows[0].tt : null, b4.length ? b4[0].tt : null].filter(Boolean);
-    const xDomain = [ext.length ? new Date(Math.min(...ext)) : new Date(Date.now() - 7 * 864e5), new Date()];
+    const xDomain = [ext.length ? new Date(Math.min(...ext)) : new Date(dash.now().getTime() - 7 * 864e5), dash.now()];
     if (state(rainEl, W.status)) bars(rainEl, wrows.map((r) => ({ t: r.tt, v: r.rain_mm ?? 0 })), { height: 150, xDomain, color: dash.colors[0], minMax: 1, label: 'Hourly rain at DMI Ødum over the last 7 days' });
     if (state(mcEl, R.status) && lines) {
       const crit = (T.status === 'ok' ? T.data : []).find((r) => r.threshold === 'critical_mc');
@@ -1158,7 +1204,7 @@ dash.calc('sensor_health_summary', {
   const fmtDT = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Copenhagen' });
   const SEV_WORD = { red: 'Act now', orange: 'Act within a day', yellow: 'Watch / plan', green: 'Ready' };
   const STATUS = { open: 'Open', accepted: 'Accepted', completed: 'Completed', rejected: 'Rejected', closed: 'Closed' };
-  const soon = (t) => t && new Date(t).getTime() - Date.now() < 10 * 60e3;
+  const soon = (t) => t && new Date(t).getTime() - dash.now().getTime() < 10 * 60e3;
   const ready = (r, top) => {
     if (r.mc25 === null && r.mc45 === null) return 'No recent reading';
     const wettest = Math.max(r.mc25 ?? -1, r.mc45 ?? -1);
@@ -1218,17 +1264,55 @@ dash.calc('sensor_health_summary', {
 </script>
 </div></main>
 <footer>
-  <p>Master's thesis, Aarhus University — construction-stage moisture in timber. Ten Tector sensors (25 and 45 mm screw depth) on four CLT boards; readings every 15 minutes via LoRaWAN → Supabase. Weather: DMI open data. The page reloads its data every 5 minutes.</p>
+  <p>Master's thesis, Aarhus University — construction-stage moisture in timber. Ten Tector sensors (25 and 45 mm screw depth) on four CLT boards; readings every 15 minutes via LoRaWAN → Supabase. Weather: DMI open data. The page reloads its data every 5 minutes. Add <code>?until=2026-12-16T09:00</code> to the address (or use “View as of”) to see the dashboard as it was at that moment (Danish time).</p>
 </footer>
 <script>
 (() => {
   const lab = document.getElementById('tm-updated');
   const fmt = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Copenhagen' });
   document.addEventListener('tm:loading', () => { lab.textContent = 'Updating…'; });
-  document.addEventListener('tm:loaded', (e) => { lab.textContent = (e.detail.failed ? `${e.detail.failed} dataset(s) failed · ` : '') + 'Updated ' + fmt.format(e.detail.at) + ' (Danish time)'; });
+  const A = window.TM_ASOF;
+  const fmtLong = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Copenhagen' });
+  // datetime-local value in Danish time
+  const dkLocal = (d) => {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Copenhagen', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(d).map((x) => [x.type, x.value]));
+    return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+  };
+  const live = () => location.pathname + location.hash;
+  const input = document.getElementById('tm-asof-input');
+  input.max = dkLocal(new Date());
+  input.value = dkLocal(dash.asOf || new Date());
+  document.getElementById('tm-asof-form').addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    if (!input.value) { location.href = live(); return; }
+    location.href = location.pathname + '?until=' + input.value.replace(/[^0-9T:-]/g, '') + location.hash;
+  });
+  const banner = document.getElementById('tm-asof-banner');
+  if (dash.asOf) {
+    document.body.classList.add('is-asof');
+    banner.hidden = false;
+    banner.append('Viewing the dashboard as it was on ');
+    const b = document.createElement('b'); b.textContent = fmtLong.format(dash.asOf) + ' (Danish time)'; banner.append(b);
+    banner.append('. Readings, alerts, suggestions and KPIs after this moment are left out, and the page does not auto-refresh. ');
+    const a = document.createElement('a'); a.href = live(); a.textContent = 'Back to live'; banner.append(a);
+    banner.append(' · ');
+    const c = document.createElement('button'); c.type = 'button'; c.className = 'linklike'; c.textContent = 'Copy link to this view';
+    c.addEventListener('click', async () => { try { await navigator.clipboard.writeText(location.href); c.textContent = 'Link copied'; } catch (e) { c.textContent = 'Copy failed: use the address bar'; } });
+    banner.append(c);
+    document.title = 'As of ' + fmtLong.format(dash.asOf) + ' · ' + document.title;
+  } else if (A && A.error) {
+    banner.hidden = false;
+    banner.textContent = A.error === 'future'
+      ? `"${A.raw}" is in the future, so this is the live view.`
+      : `Could not read "${A.raw}" as a date. Use a link like ?until=2026-12-16T09:00 (Danish time). Showing the live view.`;
+  }
+  document.addEventListener('tm:loaded', (e) => {
+    const failed = e.detail.failed ? `${e.detail.failed} dataset(s) failed · ` : '';
+    lab.textContent = failed + (dash.asOf ? 'Data as of ' + fmt.format(dash.asOf) : 'Updated ' + fmt.format(e.detail.at)) + ' (Danish time)';
+  });
   document.getElementById('tm-refresh').addEventListener('click', () => dash.refresh());
   dash.refresh();
-  setInterval(() => { if (!document.hidden) dash.refresh(); }, window.TM_CONFIG.refreshMinutes * 60e3);
+  if (!dash.asOf) setInterval(() => { if (!document.hidden) dash.refresh(); }, window.TM_CONFIG.refreshMinutes * 60e3);
   let w = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - w) > 40) { w = innerWidth; dash.redraw(); } });
 })();
 </script>

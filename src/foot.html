@@ -1,16 +1,54 @@
 </div></main>
 <footer>
-  <p>Master's thesis, Aarhus University — construction-stage moisture in timber. Ten Tector sensors (25 and 45 mm screw depth) on four CLT boards; readings every 15 minutes via LoRaWAN → Supabase. Weather: DMI open data. The page reloads its data every 5 minutes.</p>
+  <p>Master's thesis, Aarhus University — construction-stage moisture in timber. Ten Tector sensors (25 and 45 mm screw depth) on four CLT boards; readings every 15 minutes via LoRaWAN → Supabase. Weather: DMI open data. The page reloads its data every 5 minutes. Add <code>?until=2026-12-16T09:00</code> to the address (or use “View as of”) to see the dashboard as it was at that moment (Danish time).</p>
 </footer>
 <script>
 (() => {
   const lab = document.getElementById('tm-updated');
   const fmt = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Copenhagen' });
   document.addEventListener('tm:loading', () => { lab.textContent = 'Updating…'; });
-  document.addEventListener('tm:loaded', (e) => { lab.textContent = (e.detail.failed ? `${e.detail.failed} dataset(s) failed · ` : '') + 'Updated ' + fmt.format(e.detail.at) + ' (Danish time)'; });
+  const A = window.TM_ASOF;
+  const fmtLong = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Copenhagen' });
+  // datetime-local value in Danish time
+  const dkLocal = (d) => {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Copenhagen', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(d).map((x) => [x.type, x.value]));
+    return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+  };
+  const live = () => location.pathname + location.hash;
+  const input = document.getElementById('tm-asof-input');
+  input.max = dkLocal(new Date());
+  input.value = dkLocal(dash.asOf || new Date());
+  document.getElementById('tm-asof-form').addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    if (!input.value) { location.href = live(); return; }
+    location.href = location.pathname + '?until=' + input.value.replace(/[^0-9T:-]/g, '') + location.hash;
+  });
+  const banner = document.getElementById('tm-asof-banner');
+  if (dash.asOf) {
+    document.body.classList.add('is-asof');
+    banner.hidden = false;
+    banner.append('Viewing the dashboard as it was on ');
+    const b = document.createElement('b'); b.textContent = fmtLong.format(dash.asOf) + ' (Danish time)'; banner.append(b);
+    banner.append('. Readings, alerts, suggestions and KPIs after this moment are left out, and the page does not auto-refresh. ');
+    const a = document.createElement('a'); a.href = live(); a.textContent = 'Back to live'; banner.append(a);
+    banner.append(' · ');
+    const c = document.createElement('button'); c.type = 'button'; c.className = 'linklike'; c.textContent = 'Copy link to this view';
+    c.addEventListener('click', async () => { try { await navigator.clipboard.writeText(location.href); c.textContent = 'Link copied'; } catch (e) { c.textContent = 'Copy failed: use the address bar'; } });
+    banner.append(c);
+    document.title = 'As of ' + fmtLong.format(dash.asOf) + ' · ' + document.title;
+  } else if (A && A.error) {
+    banner.hidden = false;
+    banner.textContent = A.error === 'future'
+      ? `"${A.raw}" is in the future, so this is the live view.`
+      : `Could not read "${A.raw}" as a date. Use a link like ?until=2026-12-16T09:00 (Danish time). Showing the live view.`;
+  }
+  document.addEventListener('tm:loaded', (e) => {
+    const failed = e.detail.failed ? `${e.detail.failed} dataset(s) failed · ` : '';
+    lab.textContent = failed + (dash.asOf ? 'Data as of ' + fmt.format(dash.asOf) : 'Updated ' + fmt.format(e.detail.at)) + ' (Danish time)';
+  });
   document.getElementById('tm-refresh').addEventListener('click', () => dash.refresh());
   dash.refresh();
-  setInterval(() => { if (!document.hidden) dash.refresh(); }, window.TM_CONFIG.refreshMinutes * 60e3);
+  if (!dash.asOf) setInterval(() => { if (!document.hidden) dash.refresh(); }, window.TM_CONFIG.refreshMinutes * 60e3);
   let w = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - w) > 40) { w = innerWidth; dash.redraw(); } });
 })();
 </script>
